@@ -1,5 +1,5 @@
 .body {
-    background-color: rgb(174, 221, 223);
+    background-color: rgb(228, 247, 248);
 }
 
 .preview-container {
@@ -8,6 +8,50 @@
     margin-top: 50px;
     margin-left: 50px;
     gap: 100px;
+    margin-bottom: 100px;
+}
+
+.preview-content {
+    position: relative;
+    display: flex;
+
+    background-color: rgb(156, 194, 229);
+    border-radius: 10px;
+
+    width: fit-content;
+    height: 200px;
+
+    align-items: center;
+    padding: 0 50px 0 50px;
+    gap: 50px;
+}
+
+.preview-right-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.right-btn {
+    width: 100px;
+    height: 40px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button.active-rotation {
+    background-color: rgba(181, 154, 255, 0.8);
+}
+
+.preview-wrapper {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    overflow: visible;
+
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .preview-image {
@@ -23,15 +67,20 @@
     -webkit-user-drag: none;
 }
 
-.preview-wrapper {
-    position: relative;
-    width: 100px;
-    height: 100px;
-    border: 1px solid #000;
-    overflow: visible;
+.rotated-image {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    image-rendering: pixelated;
+
+    pointer-events: none;
 
     user-select: none;
     -webkit-user-select: none;
+    -ms-user-select: none;
+
+    -webkit-user-drag: none;
 }
 
 .side-buttons {
@@ -70,6 +119,8 @@
 }
 
 .side-button {
+    cursor: pointer;
+
     border: none;
     outline: none;
 
