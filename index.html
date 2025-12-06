@@ -3,35 +3,30 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Image to Canvas</title>
-    <style>
-        body {
-            font-family: sans-serif;
-        }
+    <title>Image Previews</title>
 
-        #dropzone {
-            width: 300px;
-            height: 150px;
-            border: 2px dashed #888;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
+    <h2>Drag & Drop or Select Images</h2>
 
-    <h2>Drag & Drop or Select an Image</h2>
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        <input type="file" id="fileInput" accept="image/*" multiple>
 
-    <div id="dropzone">Drop image here</div>
+        <label>
+            Options per side:
+            <div id="optionsGroup">
+                <label><input type="radio" name="ops" value="1" checked> 1</label>
+                <label><input type="radio" name="ops" value="2"> 2</label>
+                <label><input type="radio" name="ops" value="3"> 3</label>
+                <label><input type="radio" name="ops" value="4"> 4</label>
+                <label><input type="radio" name="ops" value="5"> 5</label>
+            </div>
+        </label>
+    </div>
 
-    <input type="file" id="fileInput" accept="image/*">
-
-    <br><br>
-
-    <canvas id="canvas" width="300" height="300" style="border:1px solid black;"></canvas>
+    <div class="preview-container" id="previewContainer"></div>
 
     <script src="app.js"></script>
 </body>
