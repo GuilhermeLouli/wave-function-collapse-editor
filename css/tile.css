@@ -1,3 +1,54 @@
+.tile-manager {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+}
+
+.tile-text {
+    margin: 0;
+    font-size: 20px;
+}
+
+.tile-option-container {
+    display: flex;
+    gap: 12px;
+}
+
+.tile-option-container label input {
+    cursor: pointer;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .preview-container {
     display: flex;
     flex-direction: column;
@@ -22,10 +73,15 @@
     gap: 50px;
 }
 
+/* MOVED from right → left */
 .preview-right-buttons {
     display: flex;
     flex-direction: column;
     gap: 10px;
+
+    /* NEW: align to the left side */
+    order: -1;
+    /* ensures it appears before the image in the flex row */
 }
 
 .right-btn {
