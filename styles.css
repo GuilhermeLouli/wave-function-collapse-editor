@@ -1,3 +1,7 @@
+.body {
+    background-color: rgb(174, 221, 223);
+}
+
 .preview-container {
     display: flex;
     flex-direction: column;
@@ -11,6 +15,12 @@
     height: 100%;
     object-fit: contain;
     image-rendering: pixelated;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+
+    -webkit-user-drag: none;
 }
 
 .preview-wrapper {
@@ -19,6 +29,9 @@
     height: 100px;
     border: 1px solid #000;
     overflow: visible;
+
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .side-buttons {
@@ -57,11 +70,20 @@
 }
 
 .side-button {
-    width: 16px;
-    height: 16px;
-    background: #ddd;
-    border: 1px solid #000;
-    cursor: pointer;
+    border: none;
+    outline: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 20px;
+    height: 20px;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+    padding: 0;
 }
 
 .side-buttons.single {
