@@ -1,7 +1,3 @@
-.body {
-    background-color: rgb(228, 247, 248);
-}
-
 .preview-container {
     display: flex;
     flex-direction: column;
