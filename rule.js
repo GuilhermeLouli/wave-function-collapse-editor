@@ -2,6 +2,8 @@ import { TileComponent } from "./tile.js";
 
 export class RuleComponent {
 
+    static rules = null;
+
     static init() {
         this.ruleViewer = document.getElementById("ruleViewer");
         this.ruleViewer.style.display = "none";
@@ -13,10 +15,11 @@ export class RuleComponent {
     }
 
     static showRules() {
-        if (this.ruleViewer.style.display == "none") this.ruleViewer.style.display = "block"
+
+        if (this.ruleViewer.style.display == "none") this.ruleViewer.style.display = "block";
 
         const rules = TileComponent.exportRules();
-
+        RuleComponent.rules = rules;
         this.ruleContent.textContent = JSON.stringify(rules, null, 4);
     }
 }
