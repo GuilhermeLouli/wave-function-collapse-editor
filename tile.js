@@ -83,10 +83,41 @@ export class TileComponent {
     }
 
     static exportRules() {
-        return this.tiles.map(tile => tile.getRule());
+        const images = this.tiles.map(t => t.imgSrc);
+
+        const rules = [];
+        this.tiles.forEach((tile, index) => {
+            const variants = tile.getRuleVariants();
+            variants.forEach(v => {
+                rules.push({
+                    tileIndex: index,
+                    rules: v.rules
+                });
+            });
+        });
+
+        return {
+            tileImages: images,
+            rules
+        };
     }
 
+    static rotateClockwise(sides, steps) {
+        steps = steps % 4;
+        const res = sides.slice();
+        for (let i = 0; i < steps; i++) {
+            const t = res[0];
+            res[0] = res[3];
+            res[3] = res[2];
+            res[2] = res[1];
+            res[1] = t;
+        }
+        return res;
+    }
 
+    static indexToLetter(index) {
+        return String.fromCharCode(65 + index); // 0->A, 1->B ... 15->P
+    }
 
 }
 
@@ -158,26 +189,62 @@ class Tile {
         wrapper.appendChild(Tile.createSideButtons(count, "side-right"));
     }
 
-    getRule() {
-        const wrapper = this.contentEl.querySelector(".preview-wrapper");
-        const sides = [
-            wrapper.querySelector(".side-top"),
-            wrapper.querySelector(".side-right"),
-            wrapper.querySelector(".side-bottom"),
-            wrapper.querySelector(".side-left")
-        ];
+    getRuleVariants() {
+        const base = this.getBaseSides(); // already letters
+        const variants = [];
 
-        // Convert each side into a string of color indexes
-        const values = sides.map(side => {
-            const buttons = [...side.querySelectorAll(".side-button")];
-            return buttons.map(btn => btn.dataset.colorIndex).join("");
+        // 0°
+        variants.push({
+            rules: base.slice()
         });
 
-        return {
-            image: this.imgSrc,
-            rules: values   // [top, right, bottom, left]
-        };
+        // check 90, 180, 270 buttons
+        const angles = [90, 180, 270];
+        for (const angle of angles) {
+            const id = `rotated-${angle}`;
+            const exists = !!this.contentEl.querySelector(`[data-rotate-id="${id}"]`);
+            if (!exists) continue;
+
+            const steps = angle / 90;
+
+            const rotated = TileComponent.rotateClockwise(base, steps);
+
+            variants.push({
+                rules: rotated
+            });
+        }
+
+        return variants;
     }
+
+
+    getBaseSides() {
+        const wrapper = this.contentEl.querySelector(".preview-wrapper");
+
+        let top = wrapper.querySelectorAll(".side-top .side-button");
+        let right = wrapper.querySelectorAll(".side-right .side-button");
+        let bottom = wrapper.querySelectorAll(".side-bottom .side-button");
+        let left = wrapper.querySelectorAll(".side-left .side-button");
+
+        // Convert NodeLists to arrays
+        top = Array.from(top);
+        right = Array.from(right);
+        bottom = Array.from(bottom).reverse(); // FIX
+        left = Array.from(left).reverse();     // FIX
+
+        const convert = side =>
+            side.map(btn =>
+                TileComponent.indexToLetter(parseInt(btn.dataset.colorIndex))
+            ).join("");
+
+        return [
+            convert(top),
+            convert(right),
+            convert(bottom),
+            convert(left)
+        ];
+    }
+
 
     static toggleRotatedImage(content, src, angle, btn) {
         const id = `rotated-${angle}`;

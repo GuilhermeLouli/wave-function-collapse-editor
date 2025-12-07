@@ -17,8 +17,6 @@ export class RuleComponent {
 
         const rules = TileComponent.exportRules();
 
-        console.log(rules)
-
-        this.ruleContent.textContent = rules;
+        this.ruleContent.textContent = JSON.stringify(rules, null, 4);
     }
 }
