@@ -1,0 +1,46 @@
+.rule-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+}
+
+.rule-text {
+    margin: 0;
+    font-size: 20px;
+
+    cursor: pointer;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+
+    -webkit-user-drag: none;
+}
+
+.rule-button {
+    width: 300px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #4a82d5;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.rule-viewer {
+    width: fit-content;
+}
+
+.code-block {
+    background: #1e1e1e;
+    color: #dcdcdc;
+    padding: 12px;
+    border-radius: 8px;
+    font-family: "Consolas", "Fira Code", monospace;
+    font-size: 14px;
+    overflow-x: auto;
+    line-height: 1.5;
+    border: 1px solid #333;
+}

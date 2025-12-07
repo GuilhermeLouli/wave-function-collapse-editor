@@ -15,89 +15,81 @@ export class TileComponent {
 
         this.tiles = [];
 
-        if (!this.previewContainer || !this.optionsGroup) {
-            console.warn("TileComponent.init: DOM nodes missing, retrying...");
-            setTimeout(() => this.init(), 50);
-            return;
-        }
-
         this.optionsGroup.addEventListener("change", () => {
             const option = this.getOptionsPerSide();
             this.tiles.forEach(t => t.updateSideButtons(option));
         });
     }
 
-    // BACK TO RADIO MODE
     static getOptionsPerSide() {
-        const el = document.querySelector('input[name="option"]:checked');
-        if (!el) return 1;
-        return parseInt(el.value, 10);
+        const element = document.querySelector('input[name="option"]:checked');
+        return element ? parseInt(element.value, 10) : 1;
     }
 
     static addTile(imgSrc) {
-        if (!this.previewContainer) {
-            console.warn("TileComponent.addTile: previewContainer not ready, retrying...");
-            setTimeout(() => this.addTile(imgSrc), 30);
-            return;
-        }
-
         const option = this.getOptionsPerSide();
 
-        // The main preview box
-        const content = document.createElement("div");
-        content.classList.add("preview-content");
-
-        // Rotation buttons (kept your CSS class names)
-        const leftButtons = document.createElement("div");
-        leftButtons.classList.add("preview-right-buttons");
-
-        [90, 180, 270].forEach(angle => {
-            const btn = document.createElement("button");
-            btn.classList.add("right-btn");
-            btn.textContent = `Rotate ${angle}°`;
-
-            btn.addEventListener("click", () => {
-                Tile.toggleRotatedImage(content, imgSrc, angle, btn);
-            });
-
-            leftButtons.appendChild(btn);
-        });
+        const content = this.createPreviewContent();
+        const leftButtons = this.createRotationButtons(content, imgSrc);
+        const wrapper = this.createTileWrapper(imgSrc, option);
 
         content.appendChild(leftButtons);
+        content.appendChild(wrapper);
+        this.previewContainer.appendChild(content);
 
-        // Wrapper for the image and side buttons
+        this.tiles.push(new Tile(content, imgSrc));
+    }
+
+    static createPreviewContent() {
+        const content = document.createElement("div");
+        content.classList.add("preview-content");
+        return content;
+    }
+
+    static createRotationButtons(content, imgSrc) {
+        const box = document.createElement("div");
+        box.classList.add("preview-right-buttons");
+
+        box.appendChild(this.createRotationButton(content, imgSrc, 90))
+        box.appendChild(this.createRotationButton(content, imgSrc, 180))
+        box.appendChild(this.createRotationButton(content, imgSrc, 270))
+
+        return box;
+    }
+
+    static createRotationButton(content, imgSrc, angle) {
+        const btn = document.createElement("button");
+        btn.classList.add("right-btn");
+        btn.textContent = `Rotate ${angle}°`;
+        btn.addEventListener("click", () => Tile.toggleRotatedImage(content, imgSrc, angle, btn));
+        return btn;
+    }
+
+    static createTileWrapper(imgSrc, option) {
         const wrapper = document.createElement("div");
         wrapper.classList.add("preview-wrapper");
 
         const img = document.createElement("img");
         img.src = imgSrc;
         img.classList.add("preview-image");
-        wrapper.appendChild(img);
 
-        // side button groups
+        wrapper.appendChild(img);
         wrapper.appendChild(Tile.createSideButtons(option, "side-top"));
         wrapper.appendChild(Tile.createSideButtons(option, "side-bottom"));
         wrapper.appendChild(Tile.createSideButtons(option, "side-left"));
         wrapper.appendChild(Tile.createSideButtons(option, "side-right"));
 
-        content.appendChild(wrapper);
-
-        // Append to the tile manager (previewContainer)
-        this.previewContainer.appendChild(content);
-
-        // ALSO add it to the list visually below
-        const tileListItem = document.createElement("div");
-        tileListItem.classList.add("tile-list-item");
-        tileListItem.textContent = imgSrc.split("/").pop(); // filename
-
-        const tileObj = new Tile(content, imgSrc);
-        this.tiles.push(tileObj);
+        return wrapper;
     }
+
+    static exportRules() {
+        return this.tiles.map(tile => tile.getRule());
+    }
+
+
+
 }
 
-/* -----------------------------
-   Tile instance helper class
------------------------------- */
 
 class Tile {
     constructor(contentEl, imgSrc) {
@@ -109,60 +101,99 @@ class Tile {
         const container = document.createElement("div");
         container.classList.add("side-buttons", position);
 
-        for (let i = 0; i < count; i++) {
-            const btn = document.createElement("button");
-            btn.classList.add("side-button");
-
-            btn.dataset.colorIndex = "0";
-            btn.style.backgroundColor = TileComponent.COLORS[0];
-            btn.style.color = Tile.getTextColor(TileComponent.COLORS[0]);
-            btn.textContent = "0";
-
-            btn.addEventListener("mousedown", (e) => {
-                e.preventDefault();
-                let index = parseInt(btn.dataset.colorIndex, 10);
-
-                if (e.button === 2)
-                    index = (index - 1 + TileComponent.COLORS.length) % TileComponent.COLORS.length;
-                else
-                    index = (index + 1) % TileComponent.COLORS.length;
-
-                btn.dataset.colorIndex = String(index);
-                btn.style.backgroundColor = TileComponent.COLORS[index];
-                btn.style.color = Tile.getTextColor(TileComponent.COLORS[index]);
-                btn.textContent = index;
-            });
-
-            btn.oncontextmenu = e => e.preventDefault();
-            container.appendChild(btn);
-        }
+        for (let i = 0; i < count; i++) container.appendChild(this.createColorButton());
 
         if (count === 1) container.classList.add("single");
+
         return container;
+    }
+
+    static createColorButton() {
+        const btn = document.createElement("button");
+        btn.classList.add("side-button");
+
+        btn.dataset.colorIndex = "0";
+        btn.style.backgroundColor = TileComponent.COLORS[0];
+        btn.style.color = this.getTextColor(TileComponent.COLORS[0]);
+        btn.textContent = "0";
+
+        btn.addEventListener("mousedown", (e) => this.onColorButtonClick(e, btn));
+        btn.oncontextmenu = e => e.preventDefault();
+
+        return btn;
+    }
+
+    static onColorButtonClick(e, btn) {
+        e.preventDefault();
+
+        let index = parseInt(btn.dataset.colorIndex, 10);
+        const max = TileComponent.COLORS.length;
+
+        index = (e.button === 2)
+            ? (index - 1 + max) % max
+            : (index + 1) % max;
+
+        btn.dataset.colorIndex = String(index);
+        btn.style.backgroundColor = TileComponent.COLORS[index];
+        btn.style.color = this.getTextColor(TileComponent.COLORS[index]);
+        btn.textContent = index;
     }
 
     updateSideButtons(count) {
         const wrapper = this.contentEl.querySelector(".preview-wrapper");
         if (!wrapper) return;
 
-        wrapper.querySelectorAll(".side-buttons").forEach(el => el.remove());
+        this.removeExistingSideButtons(wrapper);
+        this.addNewSideButtons(wrapper, count);
+    }
 
+    removeExistingSideButtons(wrapper) {
+        wrapper.querySelectorAll(".side-buttons").forEach(el => el.remove());
+    }
+
+    addNewSideButtons(wrapper, count) {
         wrapper.appendChild(Tile.createSideButtons(count, "side-top"));
         wrapper.appendChild(Tile.createSideButtons(count, "side-bottom"));
         wrapper.appendChild(Tile.createSideButtons(count, "side-left"));
         wrapper.appendChild(Tile.createSideButtons(count, "side-right"));
     }
 
+    getRule() {
+        const wrapper = this.contentEl.querySelector(".preview-wrapper");
+        const sides = [
+            wrapper.querySelector(".side-top"),
+            wrapper.querySelector(".side-right"),
+            wrapper.querySelector(".side-bottom"),
+            wrapper.querySelector(".side-left")
+        ];
+
+        // Convert each side into a string of color indexes
+        const values = sides.map(side => {
+            const buttons = [...side.querySelectorAll(".side-button")];
+            return buttons.map(btn => btn.dataset.colorIndex).join("");
+        });
+
+        return {
+            image: this.imgSrc,
+            rules: values   // [top, right, bottom, left]
+        };
+    }
+
     static toggleRotatedImage(content, src, angle, btn) {
-        const id = "rotated-" + angle;
+        const id = `rotated-${angle}`;
         const existing = content.querySelector(`[data-rotate-id="${id}"]`);
 
-        if (existing) {
-            existing.parentElement.remove();
-            btn.classList.remove("active-rotation");
-            return;
-        }
+        if (existing) return this.removeRotatedImage(existing, btn);
 
+        this.addRotatedImage(content, src, angle, id, btn);
+    }
+
+    static removeRotatedImage(existing, btn) {
+        existing.parentElement.remove();
+        btn.classList.remove("active-rotation");
+    }
+
+    static addRotatedImage(content, src, angle, id, btn) {
         const rotated = document.createElement("img");
         rotated.src = src;
         rotated.classList.add("rotated-image");
@@ -174,7 +205,6 @@ class Tile {
         wrapper.appendChild(rotated);
 
         content.appendChild(wrapper);
-
         btn.classList.add("active-rotation");
     }
 
@@ -182,6 +212,9 @@ class Tile {
         const r = parseInt(hex.substr(1, 2), 16);
         const g = parseInt(hex.substr(3, 2), 16);
         const b = parseInt(hex.substr(5, 2), 16);
-        return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "black" : "white";
+
+        return (r * 299 + g * 587 + b * 114) / 1000 > 150
+            ? "black"
+            : "white";
     }
 }

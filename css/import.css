@@ -5,11 +5,6 @@
     padding: 20px;
 }
 
-.import-text {
-    margin: 0;
-    font-size: 20px;
-}
-
 .import-input::-webkit-file-upload-button,
 .import-input::file-selector-button {
     padding: 8px 14px;
