@@ -91,6 +91,7 @@ export class TileComponent {
             variants.forEach(v => {
                 rules.push({
                     tileIndex: index,
+                    rotation: v.rotation,
                     rules: v.rules
                 });
             });
@@ -195,6 +196,7 @@ class Tile {
 
         // 0°
         variants.push({
+            rotation: 0,
             rules: base.slice()
         });
 
@@ -210,6 +212,7 @@ class Tile {
             const rotated = TileComponent.rotateClockwise(base, steps);
 
             variants.push({
+                rotation: angle,
                 rules: rotated
             });
         }
