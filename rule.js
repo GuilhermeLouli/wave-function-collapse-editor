@@ -21,8 +21,10 @@ export class RuleComponent {
 
         const rules = TileComponent.exportRules();
         RuleComponent.rules = rules;
-        this.ruleContent.textContent = JSON.stringify(rules, null, 4);
+
         this.buildAdjacency(rules);
+
+        this.ruleContent.textContent = JSON.stringify({ rules: this.rules, adjacency: this.adjacency }, null, 4);
     }
 
     static buildAdjacency(rules) {
