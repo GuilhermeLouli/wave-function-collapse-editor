@@ -13,6 +13,21 @@ export class RuleComponent {
 
         this.ruleButton = document.getElementById("ruleButton");
         this.ruleButton.addEventListener("click", () => this.createRules());
+
+        this.ruleCopyButton = document.getElementById("ruleCopyButton");
+        this.ruleCopyButton.addEventListener("click", () => this.copyRulesToClipboard());
+    }
+
+    static async copyRulesToClipboard() {
+
+        const json = JSON.stringify({ rules: this.rules, adjacency: this.adjacency }, null, 4);
+
+        try {
+            await navigator.clipboard.writeText(json);
+            console.log("Rules JSON copied to clipboard!");
+        } catch (err) {
+            console.error("Failed to copy:", err);
+        }
     }
 
     static createRules() {

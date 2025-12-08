@@ -36,6 +36,7 @@
 .code-block {
     background: #1e1e1e;
     color: #dcdcdc;
+    text-align: start;
     padding: 12px;
     border-radius: 8px;
     font-family: "Consolas", "Fira Code", monospace;
