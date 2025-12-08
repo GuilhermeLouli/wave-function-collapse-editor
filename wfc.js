@@ -3,77 +3,81 @@ import { RuleComponent } from "./rule.js"
 export class WFCComponent {
 
     static init() {
-        this.ruleViewer = document.getElementById("ruleViewer");
-        this.ruleViewer.style.display = "none";
-
-        this.ruleContent = document.getElementById("ruleContent");
-
         this.wfcButton = document.getElementById("wfcButton");
         this.wfcButton.addEventListener("click", () => this.generate());
+
+        this.tileSizeInput = document.getElementById("wfcTileSize");
+        this.gridWidthInput = document.getElementById("wfcWidth");
+        this.gridHeightInput = document.getElementById("wfcHeight");
+
+        this.tileSize = parseInt(this.tileSizeInput.value) || 10;
+        this.widthValue = parseInt(this.gridWidthInput.value) || 10;
+        this.heightValue = parseInt(this.gridHeightInput.value) || 10;
+
+        this.tileSizeInput.addEventListener("input", () => {
+            this.tileSize = parseInt(this.tileSizeInput.value) || 0;
+        });
+        this.gridWidthInput.addEventListener("input", () => {
+            this.widthValue = parseInt(this.gridWidthInput.value) || 0;
+        });
+        this.gridHeightInput.addEventListener("input", () => {
+            this.heightValue = parseInt(this.gridHeightInput.value) || 0;
+        });
+
+        this.canvas = document.getElementById("wfcCanvas");
+        this.canvas.style.display = "none";
     }
 
     static async generate() {
+        this.canvas.style.display = "block";
 
-        const rules = RuleComponent.rules
-        const adjacency = RuleComponent.adjacency
+        const tileSize = parseInt(this.tileSizeInput.value) || 16;
 
-        // 2. Grid size
-        const gridW = 40;
-        const gridH = 40;
+        this.canvas.width = this.widthValue * tileSize;
+        this.canvas.height = this.heightValue * tileSize;
 
-        // 3. Create WFC instance
-        let wfc = new WFC(gridW, gridH, adjacency);
-        let ok = wfc.run();
+        let wfc;
+        let ok = false;
 
-        // Retry until success
         while (!ok) {
-            wfc = new WFC(gridW, gridH, adjacency);
+            wfc = new WFC(this.widthValue, this.heightValue, RuleComponent.adjacency);
             ok = wfc.run();
         }
 
-        // 4. Draw to canvas
-        const canvas = document.getElementById("wfcCanvas");
-        const ctx = canvas.getContext("2d");
+        const context = this.canvas.getContext("2d");
+        const cellSize = tileSize;
 
-        const cellSize = Math.floor(canvas.width / gridW);
-
-        // Preload all images first
         const imgCache = await Promise.all(
-            rules.tileImages.map(src => {
+            RuleComponent.rules.tileImages.map(src => {
                 const img = new Image();
                 img.src = src;
-                return new Promise(resolve => {
-                    img.onload = () => resolve(img);
-                });
+                return new Promise(resolve => img.onload = () => resolve(img));
             })
         );
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        context.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-        // Render each collapsed tile
-        for (let y = 0; y < gridH; y++) {
-            for (let x = 0; x < gridW; x++) {
+        for (let y = 0; y < this.heightValue; y++) {
+            for (let x = 0; x < this.widthValue; x++) {
 
-                const cell = wfc.grid[y * gridW + x];
+                const cell = wfc.grid[y * this.widthValue + x];
                 const tileID = [...cell.possible][0];
                 const [tileIndex, orientation] = tileID.split(":").map(Number);
 
                 const img = imgCache[tileIndex];
                 const size = cellSize;
 
-                ctx.save();
-                ctx.translate(x * size + size / 2, y * size + size / 2);
-                ctx.rotate((Math.PI / 180) * orientation);
+                context.save();
+                context.translate(x * size + size / 2, y * size + size / 2);
+                context.rotate((Math.PI / 180) * orientation);
 
-                ctx.drawImage(
+                context.drawImage(
                     img,
-                    -size / 2,
-                    -size / 2,
-                    size,
-                    size
+                    -size / 2, -size / 2,
+                    size, size
                 );
 
-                ctx.restore();
+                context.restore();
             }
         }
     }
@@ -86,11 +90,10 @@ export class WFC {
         this.height = height;
 
         this.adjacency = adjacency;
-        this.tileIDs = Object.keys(adjacency); // ["0:0", "0:1", "1:0", ...]
+        this.tileIDs = Object.keys(adjacency);
 
-        // Create empty grid
-        this.grid = new Array(width * height).fill(null).map(() => ({
-            possible: new Set(this.tileIDs), // all tiles possible initially
+        this.grid = new Array(width * height).fill(null).map(() => ({ //THIS GAVE THE ERROR
+            possible: new Set(this.tileIDs),
             collapsed: false
         }));
     }

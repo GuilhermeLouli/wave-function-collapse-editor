@@ -1,10 +1,22 @@
 <div class="wfc-container">
     <h2>Wave function collapse</h2>
 
+    <label class="wfc-text">
+        Tile size:
+        <input id="wfcTileSize" type="number" step="1" pattern="\d+" inputmode="numeric" value="10" />
+    </label>
+    <label class="wfc-text">
+        Width:
+        <input id="wfcWidth" type="number" step="1" pattern="\d+" inputmode="numeric" value="10" />
+    </label>
+    <label class="wfc-text">
+        Height:
+        <input id="wfcHeight" type="number" step="1" pattern="\d+" inputmode="numeric" value="10" />
+    </label>
+
     <button class="wfc-button" id="wfcButton">
         Start generating
     </button>
 
     <canvas class="wfc-canvas" id="wfcCanvas" width="512" height="512"></canvas>
-
 </div>
