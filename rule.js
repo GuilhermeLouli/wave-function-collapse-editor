@@ -6,18 +6,16 @@ export class RuleComponent {
     static adjacency = null;
 
     static init() {
-        this.ruleViewer = document.getElementById("ruleViewer");
-        this.ruleViewer.style.display = "none";
+        this.ruleViewerButton = document.getElementById("ruleViewerButton");
+        this.ruleViewerButton.addEventListener("click", () => this.hideRules());
 
         this.ruleContent = document.getElementById("ruleContent");
 
         this.ruleButton = document.getElementById("ruleButton");
-        this.ruleButton.addEventListener("click", () => this.showRules());
+        this.ruleButton.addEventListener("click", () => this.createRules());
     }
 
-    static showRules() {
-
-        if (this.ruleViewer.style.display == "none") this.ruleViewer.style.display = "block";
+    static createRules() {
 
         const rules = TileComponent.exportRules();
         RuleComponent.rules = rules;
@@ -25,6 +23,11 @@ export class RuleComponent {
         this.buildAdjacency(rules);
 
         this.ruleContent.textContent = JSON.stringify({ rules: this.rules, adjacency: this.adjacency }, null, 4);
+    }
+
+    static hideRules() {
+        if (this.ruleContent.textContent == "Click to view rules JSON") this.ruleContent.textContent = JSON.stringify({ rules: this.rules, adjacency: this.adjacency }, null, 4);
+        else this.ruleContent.textContent = "Click to view rules JSON"
     }
 
     static buildAdjacency(rules) {
