@@ -3,8 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
+
     <title>Wave function collapse editor</title>
 
+    <link rel="stylesheet" href="css/app.css">
     <link rel="stylesheet" href="css/import.css">
     <link rel="stylesheet" href="css/tile.css">
     <link rel="stylesheet" href="css/rule.css">
@@ -13,8 +15,30 @@
 </head>
 
 <body>
-    <div id="root"></div>
+    <header>
+        <h1 class="title">Tiled Wave Function Collapse</h1>
+        <nav class="menu">
+            <button id="editorButton" class="active">Editor</button>
+            <button id="tutorialButton">Tutorial</button>
+        </nav>
+    </header>
+
+
+    <main id="root"></main>
     <script type="module" src="app.js"></script>
+
+
+    <footer>
+        <div>
+            <a href="https://github.com/GuilhermeLouli/wave-function-collapse-editor" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+            <p>|</p>
+            <a href="https://github.com/GuilhermeLouli/wave-function-collapse-editor/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a>
+        </div>
+        <!-- TODO --> 
+        <!-- <p>Tutorial art by&nbsp;<a href="https://example.com">Melissa Cajueiro</a></p> --> 
+        <p>Tutorial art by Melissa Cajueiro</p>
+        <p>© 2026 Guilherme Louli Soares. All rights reserved.</p>
+    </footer>
 </body>
 
 </html>
