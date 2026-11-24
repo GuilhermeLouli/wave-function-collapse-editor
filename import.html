@@ -1,4 +1,12 @@
 <div id="import-root" class="import-container">
-    <h2>Images</h2>
-    <input class="import-input" type="file" id="fileInput" accept="image/*" multiple>
+    <div class="import-content">
+        <h2>Images</h2>
+
+        <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        <label for="fileInput" class="import-input">Choose Files</label>
+    </div>
+
+    <hr>
+
+    <div id="file-list" class="import-file-list"></div>
 </div>

@@ -5,13 +5,49 @@
     padding: 20px;
 }
 
-.import-input::-webkit-file-upload-button,
-.import-input::file-selector-button {
+.import-content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.import-input {
     padding: 8px 14px;
     border: none;
     border-radius: 6px;
     background: #4a82d5;
     color: white;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
+}
+
+.import-file-list {
+    height: fit-content;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.import-file-list-item {
+    background-color: rgb(100, 100, 198);
+    border-radius: 5px;
+    padding: 5px;
+    color: white;
+}
+
+.import-file-list-delete {
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 4px;
+    background: #ff7c7c;
+    color: #ff0000;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    transition: background 0.2s;
+}
+
+.import-file-list-delete:hover {
+    background: #ff5c5c;
 }

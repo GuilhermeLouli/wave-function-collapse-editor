@@ -26,7 +26,7 @@ export class TileComponent {
         return element ? parseInt(element.value, 10) : 1;
     }
 
-    static addTile(imgSrc) {
+    static addTile(id, imgSrc) {
         const option = this.getOptionsPerSide();
 
         const content = this.createPreviewContent();
@@ -37,7 +37,16 @@ export class TileComponent {
         content.appendChild(wrapper);
         this.previewContainer.appendChild(content);
 
-        this.tiles.push(new Tile(content, imgSrc));
+        this.tiles.push(new Tile(id, content, imgSrc));
+    }
+
+    static removeTile(id) {
+        const index = this.tiles.findIndex(tile => tile.id === id);
+        if (index === -1) return;
+
+        const tile = this.tiles[index];
+        tile.content.remove();
+        this.tiles.splice(index, 1);
     }
 
     static createPreviewContent() {
@@ -124,8 +133,9 @@ export class TileComponent {
 
 
 class Tile {
-    constructor(contentEl, imgSrc) {
-        this.contentEl = contentEl;
+    constructor(id, content, imgSrc) {
+        this.id = id;
+        this.content = content;
         this.imgSrc = imgSrc;
     }
 
@@ -172,7 +182,7 @@ class Tile {
     }
 
     updateSideButtons(count) {
-        const wrapper = this.contentEl.querySelector(".preview-wrapper");
+        const wrapper = this.content.querySelector(".preview-wrapper");
         if (!wrapper) return;
 
         this.removeExistingSideButtons(wrapper);
@@ -204,7 +214,7 @@ class Tile {
         const angles = [90, 180, 270];
         for (const angle of angles) {
             const id = `rotated-${angle}`;
-            const exists = !!this.contentEl.querySelector(`[data-rotate-id="${id}"]`);
+            const exists = !!this.content.querySelector(`[data-rotate-id="${id}"]`);
             if (!exists) continue;
 
             const steps = angle / 90;
@@ -222,7 +232,7 @@ class Tile {
 
 
     getBaseSides() {
-        const wrapper = this.contentEl.querySelector(".preview-wrapper");
+        const wrapper = this.content.querySelector(".preview-wrapper");
 
         let top = wrapper.querySelectorAll(".side-top .side-button");
         let right = wrapper.querySelectorAll(".side-right .side-button");
