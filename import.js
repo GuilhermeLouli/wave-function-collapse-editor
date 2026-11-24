@@ -30,7 +30,7 @@ export class ImportComponent {
             const img = new Image();
             img.src = url;
 
-            img.onload = () => TileComponent.addTile(url, img.src);
+            img.onload = () => TileComponent.addTile(url, img.src, file.name);
         });
 
         this.render()

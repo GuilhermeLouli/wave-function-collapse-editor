@@ -1,3 +1,6 @@
+//TODO add frequency to each tile, also to each rotated tile
+//So I can say a left-asset can appear 80% more than a right-asset, or something like that
+
 export class TileComponent {
 
     static COLORS = [
@@ -11,7 +14,8 @@ export class TileComponent {
 
     static init() {
         this.optionsGroup = document.getElementById("optionsGroup");
-        this.previewContainer = document.getElementById("previewContainer");
+        this.preview = document.getElementById("preview");
+        this.preview.innerHTML = "<text>No images selected.</text>"
 
         this.tiles = [];
 
@@ -26,18 +30,27 @@ export class TileComponent {
         return element ? parseInt(element.value, 10) : 1;
     }
 
-    static addTile(id, imgSrc) {
+    static addTile(id, imgSrc, imgName) {
         const option = this.getOptionsPerSide();
 
         const content = this.createPreviewContent();
         const leftButtons = this.createRotationButtons(content, imgSrc);
         const wrapper = this.createTileWrapper(imgSrc, option);
 
+        const name = this.createPreviewName(imgName);
+
+        const container = this.createPreviewContainer(name, content);
+
         content.appendChild(leftButtons);
         content.appendChild(wrapper);
-        this.previewContainer.appendChild(content);
 
-        this.tiles.push(new Tile(id, content, imgSrc));
+        container.appendChild(name);
+        container.appendChild(content);
+
+        if (this.tiles.length == 0) this.preview.innerHTML = ""
+
+        this.preview.appendChild(container);
+        this.tiles.push(new Tile(id, container, imgSrc));
     }
 
     static removeTile(id) {
@@ -45,14 +58,29 @@ export class TileComponent {
         if (index === -1) return;
 
         const tile = this.tiles[index];
-        tile.content.remove();
+        tile.container.remove();
         this.tiles.splice(index, 1);
+
+        if (this.tiles.length == 0) this.preview.innerHTML = "<text>No images selected.</text>"
+    }
+
+    static createPreviewName(imageName) {
+        const name = document.createElement("text");
+        name.classList.add("preview-name");
+        name.textContent = imageName;
+        return name;
     }
 
     static createPreviewContent() {
         const content = document.createElement("div");
         content.classList.add("preview-content");
         return content;
+    }
+
+    static createPreviewContainer() {
+        const container = document.createElement("div");
+        container.classList.add("preview-container");
+        return container;
     }
 
     static createRotationButtons(content, imgSrc) {
@@ -133,9 +161,9 @@ export class TileComponent {
 
 
 class Tile {
-    constructor(id, content, imgSrc) {
+    constructor(id, container, imgSrc) {
         this.id = id;
-        this.content = content;
+        this.container = container;
         this.imgSrc = imgSrc;
     }
 
@@ -182,7 +210,7 @@ class Tile {
     }
 
     updateSideButtons(count) {
-        const wrapper = this.content.querySelector(".preview-wrapper");
+        const wrapper = this.container.querySelector(".preview-wrapper");
         if (!wrapper) return;
 
         this.removeExistingSideButtons(wrapper);
@@ -214,7 +242,7 @@ class Tile {
         const angles = [90, 180, 270];
         for (const angle of angles) {
             const id = `rotated-${angle}`;
-            const exists = !!this.content.querySelector(`[data-rotate-id="${id}"]`);
+            const exists = !!this.container.querySelector(`[data-rotate-id="${id}"]`);
             if (!exists) continue;
 
             const steps = angle / 90;
@@ -232,7 +260,7 @@ class Tile {
 
 
     getBaseSides() {
-        const wrapper = this.content.querySelector(".preview-wrapper");
+        const wrapper = this.container.querySelector(".preview-wrapper");
 
         let top = wrapper.querySelectorAll(".side-top .side-button");
         let right = wrapper.querySelectorAll(".side-right .side-button");
@@ -258,14 +286,21 @@ class Tile {
         ];
     }
 
-
     static toggleRotatedImage(content, src, angle, btn) {
         const id = `rotated-${angle}`;
         const existing = content.querySelector(`[data-rotate-id="${id}"]`);
-
         if (existing) return this.removeRotatedImage(existing, btn);
 
         this.addRotatedImage(content, src, angle, id, btn);
+        const wrappers = Array.from(content.querySelectorAll(".preview-wrapper:has([data-rotate-id])"));
+
+        wrappers.sort((a, b) => {
+            const angleA = parseInt(a.querySelector("[data-rotate-id]").dataset.rotateId.replace("rotated-", ""));
+            const angleB = parseInt(b.querySelector("[data-rotate-id]").dataset.rotateId.replace("rotated-", ""));
+            return angleA - angleB;
+        });
+
+        wrappers.forEach(wrapper => content.appendChild(wrapper));
     }
 
     static removeRotatedImage(existing, btn) {
