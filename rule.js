@@ -6,6 +6,11 @@ export class RuleComponent {
     static adjacency = null;
 
     static init() {
+        this.ruleChangeTextPositive = document.getElementById("ruleChangeTextPositive");
+        this.ruleChangeTextNegative = document.getElementById("ruleChangeTextNegative");
+        this.ruleChangeTextPositive.style.display = "none";
+        this.ruleChangeTextNegative.style.display = "none";
+
         this.ruleViewerButton = document.getElementById("ruleViewerButton");
         this.ruleViewerButton.addEventListener("click", () => this.hideRules());
 
@@ -33,11 +38,14 @@ export class RuleComponent {
     static createRules() {
 
         const rules = TileComponent.exportRules();
+
         RuleComponent.rules = rules;
 
         this.buildAdjacency(rules);
 
-        this.ruleContent.textContent = JSON.stringify({ rules: this.rules, adjacency: this.adjacency }, null, 4);
+        if (this.ruleChangeTextPositive.style.display != "") this.ruleContent.textContent = "Click to view rules JSON"
+
+        this.showRulesSaved();
     }
 
     static hideRules() {
@@ -70,5 +78,20 @@ export class RuleComponent {
         }
 
         this.adjacency = adjacency;
+    }
+
+    static showRulesSaved() {
+        this.ruleChangeTextPositive.style.display = "";
+        this.ruleChangeTextNegative.style.display = "none";
+    }
+
+    static showRulesChanged() {
+        this.ruleChangeTextNegative.style.display = "";
+        this.ruleChangeTextPositive.style.display = "none";
+    }
+
+    static hideChanged() {
+        this.ruleChangeTextPositive.style.display = "none";
+        this.ruleChangeTextNegative.style.display = "none";
     }
 }

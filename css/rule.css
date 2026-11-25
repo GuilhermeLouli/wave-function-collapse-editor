@@ -5,32 +5,61 @@
     padding: 20px;
 }
 
-.rule-text {
-    margin: 0;
-    font-size: 20px;
+.rule-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
 
-    cursor: pointer;
+.rule-header-left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
 
+.rule-change-text-negative {
+    background-color: #ff7c7c;
+    border-radius: 5px;
+    padding: 7px 10px;
+
+    color: white;
+
+    cursor: default;
     user-select: none;
-    -webkit-user-select: none;
-    -ms-user-select: none;
+    -webkit-user-drag: none;
+}
 
+.rule-change-text-positive {
+    background-color: #79d9a1;
+    border-radius: 5px;
+    padding: 7px 10px;
+
+    color: white;
+
+    cursor: default;
+    user-select: none;
     -webkit-user-drag: none;
 }
 
 .rule-button {
-    width: 300px;
     padding: 8px 14px;
     border: none;
     border-radius: 6px;
     background: #4a82d5;
     color: white;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
+    margin-right: 10px;
 }
 
 .rule-viewer {
-    width: fit-content;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    overflow: hidden;
 }
 
 .code-block {
@@ -38,10 +67,10 @@
     color: #dcdcdc;
     text-align: start;
     padding: 12px;
-    border-radius: 8px;
     font-family: "Consolas", "Fira Code", monospace;
     font-size: 14px;
     overflow-x: auto;
     line-height: 1.5;
-    border: 1px solid #333;
+    margin: 0;
+    cursor: pointer;
 }

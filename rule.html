@@ -1,14 +1,23 @@
 <div class="rule-container">
-    <h2>Rules</h2>
 
-    <div>
-        <button class="rule-button" id="ruleButton">
-            Generate rules
-        </button>
-        <button class="rule-button" id="ruleCopyButton">
-            Copy rules
-        </button>
+    <div class="rule-header">
+        <div class="rule-header-left">
+            <h2>Rules</h2>
+            <text class="rule-change-text-positive" id="ruleChangeTextPositive">Changes applied</text>
+            <text class="rule-change-text-negative" id="ruleChangeTextNegative">Changes detected</text>
+        </div>
+
+        <div>
+            <button class="rule-button" id="ruleButton">
+                Generate rules
+            </button>
+            <button class="rule-button" id="ruleCopyButton">
+                Copy rules
+            </button>
+        </div>
     </div>
+
+    <hr>
 
     <button class="rule-viewer" id="ruleViewerButton">
         <pre class="code-block"><code id="ruleContent">Click to view rules JSON</code></pre>

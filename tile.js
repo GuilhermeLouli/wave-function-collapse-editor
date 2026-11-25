@@ -1,6 +1,8 @@
 //TODO add frequency to each tile, also to each rotated tile
 //So I can say a left-asset can appear 80% more than a right-asset, or something like that
 
+import { RuleComponent } from "./rule.js"
+
 export class TileComponent {
 
     static COLORS = [
@@ -27,6 +29,9 @@ export class TileComponent {
 
     static getOptionsPerSide() {
         const element = document.querySelector('input[name="option"]:checked');
+
+        if (this.tiles.length > 0) RuleComponent.showRulesChanged();
+
         return element ? parseInt(element.value, 10) : 1;
     }
 
@@ -51,6 +56,8 @@ export class TileComponent {
 
         this.preview.appendChild(container);
         this.tiles.push(new Tile(id, container, imgSrc));
+
+        RuleComponent.showRulesChanged();
     }
 
     static removeTile(id) {
@@ -61,7 +68,10 @@ export class TileComponent {
         tile.container.remove();
         this.tiles.splice(index, 1);
 
-        if (this.tiles.length == 0) this.preview.innerHTML = "<text>No images selected.</text>"
+        if (this.tiles.length == 0) {
+            this.preview.innerHTML = "<text>No images selected.</text>"
+            RuleComponent.hideChanged();
+        }
     }
 
     static createPreviewName(imageName) {
@@ -207,6 +217,8 @@ class Tile {
         btn.style.backgroundColor = TileComponent.COLORS[index];
         btn.style.color = this.getTextColor(TileComponent.COLORS[index]);
         btn.textContent = index;
+
+        RuleComponent.showRulesChanged();
     }
 
     updateSideButtons(count) {
@@ -289,7 +301,10 @@ class Tile {
     static toggleRotatedImage(content, src, angle, btn) {
         const id = `rotated-${angle}`;
         const existing = content.querySelector(`[data-rotate-id="${id}"]`);
-        if (existing) return this.removeRotatedImage(existing, btn);
+        if (existing) {
+            RuleComponent.showRulesChanged();
+            return this.removeRotatedImage(existing, btn);
+        }
 
         this.addRotatedImage(content, src, angle, id, btn);
         const wrappers = Array.from(content.querySelectorAll(".preview-wrapper:has([data-rotate-id])"));
@@ -301,6 +316,8 @@ class Tile {
         });
 
         wrappers.forEach(wrapper => content.appendChild(wrapper));
+
+        RuleComponent.showRulesChanged();
     }
 
     static removeRotatedImage(existing, btn) {
