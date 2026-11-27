@@ -5,33 +5,101 @@
     padding: 20px;
 }
 
-.wfc-text {
+.wfc-main {
+    display: flex;
+    flex-direction: row;
     margin: 0;
-    font-size: 20px;
+    padding: 0;
+    gap: 10px;
+}
 
-    cursor: pointer;
+.wfc-aside {
+    display: flex;
+    flex-direction: column;
+    height: 600px;
+    justify-content: space-between;
+}
 
-    user-select: none;
-    -webkit-user-select: none;
-    -ms-user-select: none;
+.wfc-aside>div {
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
+    gap: 20px;
 
-    -webkit-user-drag: none;
+    background-color: rgb(100, 100, 198);
+    border-radius: 10px;
+    padding: 30px;
+}
+
+.wfc-param {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: start;
+    justify-content: space-between;
+
+    gap: 5px;
+    margin: 0;
+}
+
+.wfc-section-text {
+    font-size: 18px;
+    color: white;
+}
+
+.wfc-text {
+    font-size: 16px;
+    color: white;
+}
+
+.wfc-param>input {
+    height: 30px;
+    width: 100px;
+
+    border-radius: 5px;
+    border: 0;
+    padding: 0 10px 0 10px;
+
+    font-size: 14px;
+}
+
+#wfcAspectX {
+    color: white;
+}
+
+#wfcAspectY {
+    color: white;
 }
 
 .wfc-button {
-    width: 300px;
+    width: 100%;
     padding: 8px 14px;
     border: none;
     border-radius: 6px;
-    background: #4a82d5;
-    color: white;
-    font-size: 14px;
+    background: white;
+    color: rgb(100, 100, 198);
+    font-size: 16px;
     cursor: pointer;
 }
 
 .wfc-canvas {
-    width: 500px;
-    height: 500px;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    height: 560px;
+
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+
+    background-color: rgb(100, 100, 198);
+    border-radius: 6px;
+}
+
+.wfc-canvas>canvas {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
     image-rendering: pixelated;
-    image-rendering: crisp-edges;
 }

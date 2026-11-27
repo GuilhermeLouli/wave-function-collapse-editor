@@ -1,22 +1,70 @@
 <div class="wfc-container">
     <h2>Wave function collapse</h2>
 
-    <label class="wfc-text">
-        Tile size:
-        <input id="wfcTileSize" type="number" step="1" pattern="\d+" inputmode="numeric" value="10" />
-    </label>
-    <label class="wfc-text">
-        Width:
-        <input id="wfcWidth" type="number" step="1" pattern="\d+" inputmode="numeric" value="10" />
-    </label>
-    <label class="wfc-text">
-        Height:
-        <input id="wfcHeight" type="number" step="1" pattern="\d+" inputmode="numeric" value="10" />
-    </label>
+    <hr>
 
-    <button class="wfc-button" id="wfcButton">
-        Start generating
-    </button>
+    <main class="wfc-main">
+        <aside class="wfc-aside">
+            <div>
+                <label class="wfc-section-text" style="font-weight: bold;">Input:</label>
 
-    <canvas class="wfc-canvas" id="wfcCanvas" width="512" height="512"></canvas>
+                <div class="wfc-param">
+                    <label class="wfc-text">Tile size (pixels):</label>
+                    <input id="wfcTileSize" type="number" step="1" pattern="\d+" inputmode="numeric" />
+                </div>
+                <div class="wfc-param">
+                    <label class="wfc-text">Grid size (tiles):</label>
+                    <div class="wfc-param" style="flex-direction: row; align-items: center;">
+                        <input id="wfcGridWidth" type="number" step="1" pattern="\d+" inputmode="numeric" />
+                        <label class="wfc-text">x</label>
+                        <input id="wfcGridHeight" type="number" step="1" pattern="\d+" inputmode="numeric" />
+                    </div>
+                </div>
+                <div class="wfc-param">
+                    <label class="wfc-text">Style:</label>
+                    <div class="wfc-param" style="flex-direction: row; align-items: center;">
+                        <label class="wfc-text" style="cursor: pointer;">
+                            <input type="radio" name="wfcStyle" value="borderless" checked />
+                            Boundless
+                        </label>
+                        <label class="wfc-text"> <!--  style="cursor: pointer;" -->
+                            <input type="radio" name="wfcStyle" value="border" disabled />
+                            Bounded (NYI)
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label class="wfc-section-text" style="font-weight: bold;">Output:</label>
+
+                <div class="wfc-param">
+                    <label class="wfc-text">Image size (pixels):</label>
+                    <div class="wfc-param" style="flex-direction: row; align-items: center;">
+                        <input id="wfcImageWidth" type="number" step="1" pattern="\d+" inputmode="numeric" disabled
+                            style="background-color: rgb(100, 100, 198); color: white; box-shadow: inset 0 0 0 2px white" />
+                        <label class="wfc-text">x</label>
+                        <input id="wfcImageHeight" type="number" step="1" pattern="\d+" inputmode="numeric" disabled
+                            style="background-color: rgb(100, 100, 198); color: white; box-shadow: inset 0 0 0 2px white" />
+                    </div>
+                </div>
+                <div class="wfc-param">
+                    <label class="wfc-text">Aspect ratio:</label>
+                    <div class="wfc-param" style="flex-direction: row; align-items: center;">
+                        <input id="wfcAspectWidth" type="number" step="1" pattern="\d+" inputmode="numeric" disabled
+                            style="background-color: rgb(100, 100, 198); color: white; box-shadow: inset 0 0 0 2px white" />
+                        <label class="wfc-text">by</label>
+                        <input id="wfcAspectHeight" type="number" step="1" pattern="\d+" inputmode="numeric" disabled
+                            style="background-color: rgb(100, 100, 198); color: white; box-shadow: inset 0 0 0 2px white" />
+                    </div>
+                </div>
+
+                <button class="wfc-button" id="wfcButton">Render</button>
+            </div>
+
+        </aside>
+
+        <div class="wfc-canvas">
+            <canvas id="wfcCanvas"></canvas>
+        </div>
+    </main>
 </div>

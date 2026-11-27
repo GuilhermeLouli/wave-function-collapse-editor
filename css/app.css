@@ -18,6 +18,10 @@ header {
     width: 100%;
 }
 
+main {
+    padding: 30px 100px;
+}
+
 footer {
     background-color: rgb(70, 70, 152);
     color: white;
