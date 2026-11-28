@@ -1,3 +1,4 @@
+import { ExportComponent } from "./export.js";
 import { RuleComponent } from "./rule.js"
 
 export class WFCComponent {
@@ -28,10 +29,7 @@ export class WFCComponent {
         });
 
         this.imageWidthInput = document.getElementById("wfcImageWidth");
-        this.imageWidthValue = parseInt(this.imageWidthInput.value) || 0;
-
         this.imageHeightInput = document.getElementById("wfcImageHeight");
-        this.imageHeightValue = parseInt(this.imageHeightInput.value) || 0;
 
         this.aspectWidthInput = document.getElementById("wfcAspectWidth");
         this.aspectHeightInput = document.getElementById("wfcAspectHeight");
@@ -47,6 +45,7 @@ export class WFCComponent {
             this.aspectWidthInput.value = ""
             this.aspectHeightInput.value = ""
 
+            ExportComponent.render();
             return;
         }
 
@@ -60,7 +59,9 @@ export class WFCComponent {
         this.imageWidthInput.value = imageWidth;
         this.imageHeightInput.value = imageHeight;
         this.aspectWidthInput.value = imageWidth / divisor;
-        this.aspectHeightInput.value = imageHeight / divisor
+        this.aspectHeightInput.value = imageHeight / divisor;
+
+        ExportComponent.render();
     }
 
     static async generate() {

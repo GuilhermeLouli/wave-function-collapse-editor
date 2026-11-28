@@ -5,6 +5,30 @@
     padding: 20px;
 }
 
+.export-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    gap: 20px;
+}
+
+.export-content>div:first-of-type {
+    display: flex;
+    flex-direction: column;
+}
+
+.export-content>div:last-of-type {
+    display: flex;
+    flex-direction: column;
+}
+
+.export-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
 .export-text {
     margin: 0;
     font-size: 20px;
@@ -18,13 +42,76 @@
     -webkit-user-drag: none;
 }
 
-.export-button {
-    width: 300px;
+.download-text {
+    color: #4a82d5;
+}
+
+.download-button {
+    width: fit-content;
     padding: 8px 14px;
     border: none;
     border-radius: 6px;
     background: #4a82d5;
     color: white;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
+}
+
+
+
+/* Upscaling */
+.upscale-title {
+    font-size: 18px;
+    color: rgb(70, 70, 152);
+}
+
+.upscale-subtitle {
+    font-size: 14px;
+    color: rgb(70, 70, 152);
+}
+
+.upscale-text {
+    font-size: 14px;
+    color: rgb(70, 70, 152);
+}
+
+.upscale-options {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.upscale-options>text {
+    color: rgb(70, 70, 152);
+}
+
+.upscale-option {
+    padding: 10px 18px;
+    border: 1px solid rgb(100, 100, 198);
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    color: rgb(70, 70, 152);
+}
+
+.upscale-option.active {
+    background: rgb(100, 100, 198);
+    color: white;
+}
+
+.upscale-options>input {
+    width: 50px;
+    height: 15px;
+    padding: 10px;
+    border: 1px solid rgb(100, 100, 198);
+    border-radius: 8px;
+    font-size: 14px;
+    color: rgb(70, 70, 152);
+}
+
+.upscale-options>input::placeholder {
+    font-weight: bold;
+    opacity: 0.5;
+    color: rgb(70, 70, 152);
 }

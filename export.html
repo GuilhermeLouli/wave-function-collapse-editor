@@ -1,8 +1,40 @@
 <div class="export-container">
-    <h2>Export</h2>
+    <div class="export-header">
+        <h2>Export</h2>
 
-    <button class="export-button" id="exportButton">
-        Export
-    </button>
+        <div>
+            <text class="download-text" id="upscaleText">No upscaling</text>
+            <button class="download-button" id="downloadButton">Download</button>
+            <button class="download-button" id="copyButton">Copy to clipboard</button>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="export-content" id="exportContent">
+        <div>
+            <text class="upscale-title" id="upscaleTitle">Upscale Image:</text>
+            <text class="upscale-subtitle" id="upscaleSubTitle"></text>
+        </div>
+
+        <div class="upscale-options">
+            <!-- <text>Scale multiplier:</text> -->
+            <button class="upscale-option active" data-value="1">No upscaling</button>
+            <button class="upscale-option" data-value="2">2x</button>
+            <button class="upscale-option" data-value="3">3x</button>
+            <button class="upscale-option" data-value="4">4x</button>
+            <button class="upscale-option" data-value="8">8x</button>
+            <button class="upscale-option" data-value="custom">Custom</button>
+            <input id="customUpscaleInput" step="1" pattern="\d+" inputmode="numeric" placeholder=""
+                style="display: none;" onchange="this.value = this.value < 1 ? 1 : this.value" onfocus="this.select()"
+                value="1">
+        </div>
+
+        <div>
+            <text class="upscale-title">Output resolution:</text>
+            <text class="upscale-title" id="outputResolutionText" style="font-size: 18px;"></text>
+            <text class="upscale-subtitle">Nearest-neighbor scaling · No smoothing</text>
+        </div>
+    </div>
 
 </div>
