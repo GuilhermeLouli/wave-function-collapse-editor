@@ -6,11 +6,16 @@ import { RuleComponent } from "./rule.js";
 import { WFCComponent } from "./wfc.js";
 import { ExportComponent } from "./export.js";
 
+const pages = {
+    editor: null,
+    tutorial: null
+};
+
+let currentPage = "editor";
+
 const root = document.getElementById("root");
 const editorButton = document.getElementById("editorButton");
 const tutorialButton = document.getElementById("tutorialButton");
-
-let currentPage = "editor";
 
 async function loadComponent(path) {
     const html = await fetch(path).then(r => r.text());
@@ -20,14 +25,20 @@ async function loadComponent(path) {
 }
 
 async function renderTutorial() {
-    root.innerHTML = "";
+    if (pages.tutorial) {
+        root.appendChild(pages.tutorial);
+        return;
+    }
 
     root.appendChild(await loadComponent("tutorial.html"));
     TutorialComponent.init();
 }
 
 async function renderEditor() {
-    root.innerHTML = "";
+    if (pages.editor) {
+        root.appendChild(pages.editor);
+        return;
+    }
 
     root.appendChild(await loadComponent("import.html"));
     root.appendChild(await loadComponent("tile.html"));
@@ -49,18 +60,25 @@ function setActiveButton(activeButton) {
     activeButton.classList.add("active");
 }
 
-editorButton.addEventListener("click", () => {
-    if (currentPage === "editor") return;
-    currentPage = "editor";
-    setActiveButton(editorButton);
-    renderEditor();
-});
+editorButton.addEventListener("click", () => navigateTo("editor"));
 
-tutorialButton.addEventListener("click", () => {
-    if (currentPage === "tutorial") return;
-    currentPage = "tutorial";
-    setActiveButton(tutorialButton);
-    renderTutorial();
-});
+tutorialButton.addEventListener("click", () => navigateTo("tutorial"));
+
+function navigateTo(page) {
+    if (currentPage === page) return;
+
+    pages[currentPage] = document.createDocumentFragment();
+    while (root.firstChild) { pages[currentPage].appendChild(root.firstChild) }
+    currentPage = page;
+
+    if (page === "editor") {
+        renderEditor();
+        setActiveButton(editorButton);
+    }
+    else {
+        renderTutorial();
+        setActiveButton(tutorialButton);
+    }
+}
 
 renderEditor();
