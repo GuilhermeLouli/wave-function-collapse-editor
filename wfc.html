@@ -22,14 +22,18 @@
                 </div>
                 <div class="wfc-param">
                     <label class="wfc-text">Style:</label>
-                    <div class="wfc-param" style="flex-direction: row; align-items: center;">
+                    <div class="wfc-param">
                         <label class="wfc-text" style="cursor: pointer;">
-                            <input type="radio" name="wfcStyle" value="borderless" checked />
-                            Boundless
+                            <input type="radio" name="wfcStyle" value="borderless" checked style="cursor: pointer;" />
+                            Normal
                         </label>
-                        <label class="wfc-text"> <!--  style="cursor: pointer;" -->
-                            <input type="radio" name="wfcStyle" value="border" disabled />
+                        <label class="wfc-text" style="cursor: pointer;">
+                            <input type="radio" name="wfcStyle" value="border" disabled style="cursor: pointer;" />
                             Bounded (NYI)
+                        </label>
+                        <label class="wfc-text" style="cursor: pointer;">
+                            <input type="radio" name="wfcStyle" value="borderless" disabled style="cursor: pointer;" />
+                            Seamless (NYI)
                         </label>
                     </div>
                 </div>
