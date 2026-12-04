@@ -64,19 +64,19 @@ $editorButton.addEventListener("click", () => navigateTo("editor"));
 
 $tutorialButton.addEventListener("click", () => navigateTo("tutorial"));
 
-function navigateTo(page) {
+async function navigateTo(page) {
     if (currentPage === page) return;
 
-    pages[currentPage] = document.createDocumentFragment();
-    while ($root.firstChild) { pages[currentPage].appendChild($root.firstChild) }
+    pages[`$${currentPage}`] = document.createDocumentFragment();
+    while ($root.firstChild) { pages[`$${currentPage}`].appendChild($root.firstChild) }
     currentPage = page;
 
     if (page === "editor") {
-        renderEditor();
+        await renderEditor();
         setActiveButton($editorButton);
     }
     else {
-        renderTutorial();
+        await renderTutorial();
         setActiveButton($tutorialButton);
     }
 }
