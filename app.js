@@ -17,6 +17,9 @@ const $root = document.getElementById("root");
 const $editorButton = document.getElementById("editorButton");
 const $tutorialButton = document.getElementById("tutorialButton");
 
+$editorButton.addEventListener("click", () => navigateTo("editor"));
+$tutorialButton.addEventListener("click", () => navigateTo("tutorial"));
+
 async function loadComponent(path) {
     const html = await fetch(path).then(r => r.text());
     const $template = document.createElement("template");
@@ -53,17 +56,6 @@ async function renderEditor() {
     ExportComponent.init();
 }
 
-function setActiveButton($activeButton) {
-    $editorButton.classList.remove("active");
-    $tutorialButton.classList.remove("active");
-
-    $activeButton.classList.add("active");
-}
-
-$editorButton.addEventListener("click", () => navigateTo("editor"));
-
-$tutorialButton.addEventListener("click", () => navigateTo("tutorial"));
-
 async function navigateTo(page) {
     if (currentPage === page) return;
 
@@ -79,6 +71,13 @@ async function navigateTo(page) {
         await renderTutorial();
         setActiveButton($tutorialButton);
     }
+}
+
+function setActiveButton($activeButton) {
+    $editorButton.classList.remove("active");
+    $tutorialButton.classList.remove("active");
+
+    $activeButton.classList.add("active");
 }
 
 renderEditor();
