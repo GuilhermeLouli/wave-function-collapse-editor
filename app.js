@@ -7,44 +7,44 @@ import { WFCComponent } from "./wfc.js";
 import { ExportComponent } from "./export.js";
 
 const pages = {
-    editor: null,
-    tutorial: null
+    $editor: null,
+    $tutorial: null
 };
 
 let currentPage = "editor";
 
-const root = document.getElementById("root");
-const editorButton = document.getElementById("editorButton");
-const tutorialButton = document.getElementById("tutorialButton");
+const $root = document.getElementById("root");
+const $editorButton = document.getElementById("editorButton");
+const $tutorialButton = document.getElementById("tutorialButton");
 
 async function loadComponent(path) {
     const html = await fetch(path).then(r => r.text());
-    const template = document.createElement("template");
-    template.innerHTML = html.trim();
-    return template.content.cloneNode(true);
+    const $template = document.createElement("template");
+    $template.innerHTML = html.trim();
+    return $template.content.cloneNode(true);
 }
 
 async function renderTutorial() {
-    if (pages.tutorial) {
-        root.appendChild(pages.tutorial);
+    if (pages.$tutorial) {
+        $root.appendChild(pages.$tutorial);
         return;
     }
 
-    root.appendChild(await loadComponent("tutorial.html"));
+    $root.appendChild(await loadComponent("tutorial.html"));
     TutorialComponent.init();
 }
 
 async function renderEditor() {
-    if (pages.editor) {
-        root.appendChild(pages.editor);
+    if (pages.$editor) {
+        $root.appendChild(pages.$editor);
         return;
     }
 
-    root.appendChild(await loadComponent("import.html"));
-    root.appendChild(await loadComponent("tile.html"));
-    root.appendChild(await loadComponent("rule.html"));
-    root.appendChild(await loadComponent("wfc.html"));
-    root.appendChild(await loadComponent("export.html"));
+    $root.appendChild(await loadComponent("import.html"));
+    $root.appendChild(await loadComponent("tile.html"));
+    $root.appendChild(await loadComponent("rule.html"));
+    $root.appendChild(await loadComponent("wfc.html"));
+    $root.appendChild(await loadComponent("export.html"));
 
     ImportComponent.init();
     TileComponent.init();
@@ -53,31 +53,31 @@ async function renderEditor() {
     ExportComponent.init();
 }
 
-function setActiveButton(activeButton) {
-    editorButton.classList.remove("active");
-    tutorialButton.classList.remove("active");
+function setActiveButton($activeButton) {
+    $editorButton.classList.remove("active");
+    $tutorialButton.classList.remove("active");
 
-    activeButton.classList.add("active");
+    $activeButton.classList.add("active");
 }
 
-editorButton.addEventListener("click", () => navigateTo("editor"));
+$editorButton.addEventListener("click", () => navigateTo("editor"));
 
-tutorialButton.addEventListener("click", () => navigateTo("tutorial"));
+$tutorialButton.addEventListener("click", () => navigateTo("tutorial"));
 
 function navigateTo(page) {
     if (currentPage === page) return;
 
     pages[currentPage] = document.createDocumentFragment();
-    while (root.firstChild) { pages[currentPage].appendChild(root.firstChild) }
+    while ($root.firstChild) { pages[currentPage].appendChild($root.firstChild) }
     currentPage = page;
 
     if (page === "editor") {
         renderEditor();
-        setActiveButton(editorButton);
+        setActiveButton($editorButton);
     }
     else {
         renderTutorial();
-        setActiveButton(tutorialButton);
+        setActiveButton($tutorialButton);
     }
 }
 

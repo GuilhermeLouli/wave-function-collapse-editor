@@ -14,125 +14,118 @@ export class TileComponent {
         "#000000", "#808080", "#804000"
     ];
 
+    static tiles = []
+
     static init() {
-        this.optionsGroup = document.getElementById("optionsGroup");
-        this.preview = document.getElementById("preview");
-        this.preview.innerHTML = "<text>No images selected.</text>"
+        this.$optionsGroup = document.getElementById("optionsGroup");
+        this.$preview = document.getElementById("preview");
 
-        this.tiles = [];
+        if (this.tiles.length == 0) this.$preview.innerHTML = "<text>No images selected.</text>"
+        this.$optionsGroup.addEventListener("change", () => changeOptionCount());
+    }
 
-        this.optionsGroup.addEventListener("change", () => {
-            const option = this.getOptionsPerSide();
-            this.tiles.forEach(t => t.updateSideButtons(option));
-        });
+    static changeOptionCount() {
+        const $option = this.getOptionsPerSide();
+        this.tiles.forEach(t => t.updateSideButtons($option));
     }
 
     static getOptionsPerSide() {
-        const element = document.querySelector('input[name="option"]:checked');
-
+        const $element = document.querySelector('input[name="option"]:checked');
         if (this.tiles.length > 0) RuleComponent.showRulesChanged();
-
-        return element ? parseInt(element.value, 10) : 1;
+        return $element ? parseInt($element.value, 10) : 1;
     }
 
-    static addTile(id, imgSrc, imgName) {
-        const option = this.getOptionsPerSide();
+    static addTile(id, imageSource, imgName) {
+        const $option = this.getOptionsPerSide();
+        const $wrapper = this.createTileWrapper(imageSource, $option);
+        const $content = this.createPreviewContent();
+        const $leftButtons = this.createRotationButtons($content, imageSource);
+        $content.appendChild($leftButtons);
+        $content.appendChild($wrapper);
 
-        const content = this.createPreviewContent();
-        const leftButtons = this.createRotationButtons(content, imgSrc);
-        const wrapper = this.createTileWrapper(imgSrc, option);
+        const $name = this.createPreviewName(imgName);
+        const $container = this.createPreviewContainer($name, $content);
+        $container.appendChild($name);
+        $container.appendChild($content);
 
-        const name = this.createPreviewName(imgName);
-
-        const container = this.createPreviewContainer(name, content);
-
-        content.appendChild(leftButtons);
-        content.appendChild(wrapper);
-
-        container.appendChild(name);
-        container.appendChild(content);
-
-        if (this.tiles.length == 0) this.preview.innerHTML = ""
-
-        this.preview.appendChild(container);
-        this.tiles.push(new Tile(id, container, imgSrc));
+        if (this.tiles.length == 0) this.$preview.innerHTML = ""
+        this.$preview.appendChild($container);
+        this.tiles.push(new Tile(id, $container, imageSource));
 
         RuleComponent.showRulesChanged();
     }
 
     static removeTile(id) {
         const index = this.tiles.findIndex(tile => tile.id === id);
-        if (index === -1) return;
-
         const tile = this.tiles[index];
         tile.container.remove();
         this.tiles.splice(index, 1);
 
         if (this.tiles.length == 0) {
-            this.preview.innerHTML = "<text>No images selected.</text>"
+            this.$preview.innerHTML = "<text>No images selected.</text>"
             RuleComponent.hideChanged();
         }
     }
 
     static createPreviewName(imageName) {
-        const name = document.createElement("text");
-        name.classList.add("preview-name");
-        name.textContent = imageName;
-        return name;
+        const $name = document.createElement("text");
+        $name.classList.add("preview-name");
+        $name.textContent = imageName;
+        return $name;
     }
 
     static createPreviewContent() {
-        const content = document.createElement("div");
-        content.classList.add("preview-content");
-        return content;
+        const $content = document.createElement("div");
+        $content.classList.add("preview-content");
+        return $content;
     }
 
     static createPreviewContainer() {
-        const container = document.createElement("div");
-        container.classList.add("preview-container");
-        return container;
+        const $container = document.createElement("div");
+        $container.classList.add("preview-container");
+        return $container;
     }
 
-    static createRotationButtons(content, imgSrc) {
-        const box = document.createElement("div");
-        box.classList.add("preview-right-buttons");
+    static createRotationButtons($content, imageSource) {
+        const $box = document.createElement("div");
+        $box.classList.add("preview-right-buttons");
 
-        box.appendChild(this.createRotationButton(content, imgSrc, 90))
-        box.appendChild(this.createRotationButton(content, imgSrc, 180))
-        box.appendChild(this.createRotationButton(content, imgSrc, 270))
+        $box.appendChild(this.createRotationButton($content, imageSource, 90))
+        $box.appendChild(this.createRotationButton($content, imageSource, 180))
+        $box.appendChild(this.createRotationButton($content, imageSource, 270))
 
-        return box;
+        return $box;
     }
 
-    static createRotationButton(content, imgSrc, angle) {
-        const btn = document.createElement("button");
-        btn.classList.add("right-btn");
-        btn.textContent = `Rotate ${angle}°`;
-        btn.addEventListener("click", () => Tile.toggleRotatedImage(content, imgSrc, angle, btn));
-        return btn;
+    static createRotationButton($content, imageSource, angle) {
+        const $button = document.createElement("button");
+        $button.classList.add("right-btn");
+        $button.textContent = `Rotate ${angle}°`;
+        $button.addEventListener("click", () => Tile.toggleRotatedImage($content, imageSource, angle, $button));
+        return $button;
     }
 
-    static createTileWrapper(imgSrc, option) {
-        const wrapper = document.createElement("div");
-        wrapper.classList.add("preview-wrapper");
+    static createTileWrapper(imageSource, $option) {
+        const $wrapper = document.createElement("div");
+        $wrapper.classList.add("preview-wrapper");
 
-        const img = document.createElement("img");
-        img.src = imgSrc;
-        img.classList.add("preview-image");
+        const $image = document.createElement("img");
+        $image.src = imageSource;
+        $image.classList.add("preview-image");
 
-        wrapper.appendChild(img);
-        wrapper.appendChild(Tile.createSideButtons(option, "side-top"));
-        wrapper.appendChild(Tile.createSideButtons(option, "side-bottom"));
-        wrapper.appendChild(Tile.createSideButtons(option, "side-left"));
-        wrapper.appendChild(Tile.createSideButtons(option, "side-right"));
+        $wrapper.appendChild($image);
+        $wrapper.appendChild(Tile.createSideButtons($option, "side-top"));
+        $wrapper.appendChild(Tile.createSideButtons($option, "side-bottom"));
+        $wrapper.appendChild(Tile.createSideButtons($option, "side-left"));
+        $wrapper.appendChild(Tile.createSideButtons($option, "side-right"));
 
-        return wrapper;
+        return $wrapper;
     }
 
     static exportRules() {
-        const images = this.tiles.map(t => t.imgSrc);
-
+        const images = this.tiles.map(t => t.imageSource);
         const rules = [];
+
         this.tiles.forEach((tile, index) => {
             const variants = tile.getRuleVariants();
             variants.forEach(v => {
@@ -171,10 +164,10 @@ export class TileComponent {
 
 
 class Tile {
-    constructor(id, container, imgSrc) {
+    constructor(id, container, imageSource) {
         this.id = id;
         this.container = container;
-        this.imgSrc = imgSrc;
+        this.imageSource = imageSource;
     }
 
     static createSideButtons(count, position) {
@@ -285,10 +278,7 @@ class Tile {
         bottom = Array.from(bottom).reverse(); // FIX
         left = Array.from(left).reverse();     // FIX
 
-        const convert = side =>
-            side.map(btn =>
-                TileComponent.indexToLetter(parseInt(btn.dataset.colorIndex))
-            ).join("");
+        const convert = side => side.map(btn => TileComponent.indexToLetter(parseInt(btn.dataset.colorIndex))).join("");
 
         return [
             convert(top),

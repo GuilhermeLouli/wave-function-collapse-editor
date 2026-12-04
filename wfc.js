@@ -4,46 +4,42 @@ import { RuleComponent } from "./rule.js"
 export class WFCComponent {
 
     static init() {
-        this.wfcButton = document.getElementById("wfcButton");
-        this.wfcButton.addEventListener("click", () => this.generate());
+        this.$wfcButton = document.getElementById("wfcButton");
+        this.$tileSizeInput = document.getElementById("wfcTileSize");
+        this.$gridWidthInput = document.getElementById("wfcGridWidth");
+        this.$gridHeightInput = document.getElementById("wfcGridHeight");
+        this.$imageWidthInput = document.getElementById("wfcImageWidth");
+        this.$imageHeightInput = document.getElementById("wfcImageHeight");
+        this.$aspectWidthInput = document.getElementById("wfcAspectWidth");
+        this.$aspectHeightInput = document.getElementById("wfcAspectHeight");
+        this.$canvas = document.getElementById("wfcCanvas");
 
-        this.tileSizeInput = document.getElementById("wfcTileSize");
-        this.tileSizeValue = parseInt(this.tileSizeInput.value) || 0;
-        this.tileSizeInput.addEventListener("input", () => {
-            this.tileSizeValue = parseInt(this.tileSizeInput.value) || 0
+        this.tileSizeValue = parseInt(this.$tileSizeInput.value) || 0;
+        this.gridWidthValue = parseInt(this.$gridWidthInput.value) || 0;
+        this.gridHeightValue = parseInt(this.$gridHeightInput.value) || 0;
+        this.$canvas.style.display = "none";
+
+        this.$tileSizeInput.addEventListener("input", () => {
+            this.tileSizeValue = parseInt(this.$tileSizeInput.value) || 0
             this.recalculateOutput();
         });
-
-        this.gridWidthInput = document.getElementById("wfcGridWidth");
-        this.gridWidthValue = parseInt(this.gridWidthInput.value) || 0;
-        this.gridWidthInput.addEventListener("input", () => {
-            this.gridWidthValue = parseInt(this.gridWidthInput.value) || 0
+        this.$gridWidthInput.addEventListener("input", () => {
+            this.gridWidthValue = parseInt(this.$gridWidthInput.value) || 0
             this.recalculateOutput();
         });
-
-        this.gridHeightInput = document.getElementById("wfcGridHeight");
-        this.gridHeightValue = parseInt(this.gridHeightInput.value) || 0;
-        this.gridHeightInput.addEventListener("input", () => {
-            this.gridHeightValue = parseInt(this.gridHeightInput.value) || 0
+        this.$gridHeightInput.addEventListener("input", () => {
+            this.gridHeightValue = parseInt(this.$gridHeightInput.value) || 0
             this.recalculateOutput();
         });
-
-        this.imageWidthInput = document.getElementById("wfcImageWidth");
-        this.imageHeightInput = document.getElementById("wfcImageHeight");
-
-        this.aspectWidthInput = document.getElementById("wfcAspectWidth");
-        this.aspectHeightInput = document.getElementById("wfcAspectHeight");
-
-        this.canvas = document.getElementById("wfcCanvas");
-        this.canvas.style.display = "none";
+        this.$wfcButton.addEventListener("click", () => this.generate());
     }
 
     static recalculateOutput() {
         if (this.tileSizeValue == 0 || this.gridWidthValue == 0 || this.gridHeightValue == 0) {
-            this.imageWidthInput.value = ""
-            this.imageHeightInput.value = ""
-            this.aspectWidthInput.value = ""
-            this.aspectHeightInput.value = ""
+            this.$imageWidthInput.value = ""
+            this.$imageHeightInput.value = ""
+            this.$aspectWidthInput.value = ""
+            this.$aspectHeightInput.value = ""
 
             ExportComponent.render();
             return;
@@ -52,46 +48,42 @@ export class WFCComponent {
         const imageWidth = this.tileSizeValue * this.gridWidthValue;
         const imageHeight = this.tileSizeValue * this.gridHeightValue;
 
-        const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+        this.$imageWidthInput.value = imageWidth;
+        this.$imageHeightInput.value = imageHeight;
 
+        const gcd = (a, b) => b === 0 ? a : gcd(b, a % b); //greatest common divisor
         const divisor = gcd(imageWidth, imageHeight);
-
-        this.imageWidthInput.value = imageWidth;
-        this.imageHeightInput.value = imageHeight;
-        this.aspectWidthInput.value = imageWidth / divisor;
-        this.aspectHeightInput.value = imageHeight / divisor;
+        this.$aspectWidthInput.value = imageWidth / divisor;
+        this.$aspectHeightInput.value = imageHeight / divisor;
 
         ExportComponent.render();
     }
 
     static async generate() {
-        this.canvas.style.display = "block";
-
-        const tileSize = parseInt(this.tileSizeInput.value) || 16;
-
-        this.canvas.width = this.gridWidthValue * tileSize;
-        this.canvas.height = this.gridHeightValue * tileSize;
-
         let wfc;
         let ok = false;
-
         while (!ok) {
             wfc = new WFC(this.gridWidthValue, this.gridHeightValue, RuleComponent.adjacency);
             ok = wfc.run();
-        }
+        } //TODO this could cause an infinite loop, need to solve the adjacency consistency on the tile builder
 
-        const context = this.canvas.getContext("2d");
+        const tileSize = parseInt(this.$tileSizeInput.value) || 16;
+
+        this.$canvas.style.display = "block";
+        this.$canvas.width = this.gridWidthValue * tileSize;
+        this.$canvas.height = this.gridHeightValue * tileSize;
+
+        const $context = this.$canvas.getContext("2d");
         const cellSize = tileSize;
-
-        const imgCache = await Promise.all(
+        const imageCache = await Promise.all(
             RuleComponent.rules.tileImages.map(src => {
-                const img = new Image();
-                img.src = src;
-                return new Promise(resolve => img.onload = () => resolve(img));
+                const image = new Image();
+                image.src = src;
+                return new Promise(resolve => image.onload = () => resolve(image));
             })
         );
 
-        context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        $context.clearRect(0, 0, this.$canvas.width, this.$canvas.height);
 
         for (let y = 0; y < this.gridHeightValue; y++) {
             for (let x = 0; x < this.gridWidthValue; x++) {
@@ -100,20 +92,20 @@ export class WFCComponent {
                 const tileID = [...cell.possible][0];
                 const [tileIndex, orientation] = tileID.split(":").map(Number);
 
-                const img = imgCache[tileIndex];
+                const image = imageCache[tileIndex];
                 const size = cellSize;
 
-                context.save();
-                context.translate(x * size + size / 2, y * size + size / 2);
-                context.rotate((Math.PI / 180) * orientation);
+                $context.save();
+                $context.translate(x * size + size / 2, y * size + size / 2);
+                $context.rotate((Math.PI / 180) * orientation);
 
-                context.drawImage(
-                    img,
+                $context.drawImage(
+                    image,
                     -size / 2, -size / 2,
                     size, size
                 );
 
-                context.restore();
+                $context.restore();
             }
         }
     }

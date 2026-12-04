@@ -6,51 +6,52 @@ export class RuleComponent {
     static adjacency = null;
 
     static init() {
-        this.ruleChangeTextPositive = document.getElementById("ruleChangeTextPositive");
-        this.ruleChangeTextNegative = document.getElementById("ruleChangeTextNegative");
-        this.ruleChangeTextPositive.style.display = "none";
-        this.ruleChangeTextNegative.style.display = "none";
+        this.$ruleChangeTextPositive = document.getElementById("ruleChangeTextPositive");
+        this.$ruleChangeTextNegative = document.getElementById("ruleChangeTextNegative");
+        this.$ruleViewerButton = document.getElementById("ruleViewerButton");
+        this.$ruleContent = document.getElementById("ruleContent");
+        this.$ruleButton = document.getElementById("ruleButton");
+        this.$ruleCopyButton = document.getElementById("ruleCopyButton");
 
-        this.ruleViewerButton = document.getElementById("ruleViewerButton");
-        this.ruleViewerButton.addEventListener("click", () => this.hideRules());
+        this.$ruleChangeTextPositive.style.display = "none";
+        this.$ruleChangeTextNegative.style.display = "none";
 
-        this.ruleContent = document.getElementById("ruleContent");
-
-        this.ruleButton = document.getElementById("ruleButton");
-        this.ruleButton.addEventListener("click", () => this.createRules());
-
-        this.ruleCopyButton = document.getElementById("ruleCopyButton");
-        this.ruleCopyButton.addEventListener("click", () => this.copyRulesToClipboard());
+        this.$ruleViewerButton.addEventListener("click", () => this.hideRules());
+        this.$ruleButton.addEventListener("click", () => this.generateRules());
+        this.$ruleCopyButton.addEventListener("click", () => this.copyRulesToClipboard());
     }
 
     static async copyRulesToClipboard() {
-
         const json = JSON.stringify({ rules: this.rules, adjacency: this.adjacency }, null, 4);
-
-        try {
-            await navigator.clipboard.writeText(json);
-            console.log("Rules JSON copied to clipboard!");
-        } catch (err) {
-            console.error("Failed to copy:", err);
-        }
+        await navigator.clipboard.writeText(json);
     }
 
-    static createRules() {
-
+    static generateRules() {
         const rules = TileComponent.exportRules();
-
-        RuleComponent.rules = rules;
-
+        this.rules = rules;
         this.buildAdjacency(rules);
-
-        if (this.ruleChangeTextPositive.style.display != "") this.ruleContent.textContent = "Click to view rules JSON"
-
+        this.$ruleContent.textContent = "Click to view rules JSON";
         this.showRulesSaved();
     }
 
     static hideRules() {
-        if (this.ruleContent.textContent == "Click to view rules JSON") this.ruleContent.textContent = JSON.stringify({ rules: this.rules, adjacency: this.adjacency }, null, 4);
-        else this.ruleContent.textContent = "Click to view rules JSON"
+        if (this.$ruleContent.textContent != "Click to view rules JSON") this.$ruleContent.textContent = "Click to view rules JSON";
+        else this.$ruleContent.textContent = JSON.stringify({ rules: this.rules, adjacency: this.adjacency }, null, 4);
+    }
+
+    static showRulesSaved() {
+        this.$ruleChangeTextPositive.style.display = "";
+        this.$ruleChangeTextNegative.style.display = "none";
+    }
+
+    static showRulesChanged() {
+        this.$ruleChangeTextNegative.style.display = "";
+        this.$ruleChangeTextPositive.style.display = "none";
+    }
+
+    static hideChanged() {
+        this.$ruleChangeTextPositive.style.display = "none";
+        this.$ruleChangeTextNegative.style.display = "none";
     }
 
     static buildAdjacency(rules) {
@@ -65,6 +66,8 @@ export class RuleComponent {
 
         const adjacency = {};
 
+        //TODO handle when there is no adjacency (or like, when the rules created make no possible image output)
+
         for (const tileA of tiles) {
 
             adjacency[tileA.id] = { up: [], right: [], down: [], left: [] };
@@ -78,20 +81,5 @@ export class RuleComponent {
         }
 
         this.adjacency = adjacency;
-    }
-
-    static showRulesSaved() {
-        this.ruleChangeTextPositive.style.display = "";
-        this.ruleChangeTextNegative.style.display = "none";
-    }
-
-    static showRulesChanged() {
-        this.ruleChangeTextNegative.style.display = "";
-        this.ruleChangeTextPositive.style.display = "none";
-    }
-
-    static hideChanged() {
-        this.ruleChangeTextPositive.style.display = "none";
-        this.ruleChangeTextNegative.style.display = "none";
     }
 }
