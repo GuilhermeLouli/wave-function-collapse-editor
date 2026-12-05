@@ -21,7 +21,7 @@ export class TileComponent {
         this.$preview = document.getElementById("preview");
 
         if (this.tiles.length == 0) this.$preview.innerHTML = "<text>No images selected.</text>"
-        this.$optionsGroup.addEventListener("change", () => changeOptionCount());
+        this.$optionsGroup.addEventListener("change", () => this.changeOptionCount());
     }
 
     static changeOptionCount() {
