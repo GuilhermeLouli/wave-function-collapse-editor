@@ -58,7 +58,8 @@ export class ImportComponent {
                 URL.revokeObjectURL(url);
                 this.files.splice(index, 1);
 
-                RuleComponent.showRulesChanged();
+                if (TileComponent.tiles.length == 0) RuleComponent.hideChanged();
+                else RuleComponent.showRulesChanged();
 
                 this.render();
             };
