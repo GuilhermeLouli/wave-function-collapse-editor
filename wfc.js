@@ -63,9 +63,11 @@ export class WFCComponent {
         const tileSize = parseInt(this.$tileSizeInput.value);
         if (isNaN(tileSize) || tileSize == 0) return;
 
+        const wfc = this.generate();
+        if (wfc == null) return;
+
         const $context = this.getContext(tileSize);
         const images = await this.preloadImages();
-        const wfc = this.generate();
 
         for (let y = 0; y < this.gridHeightValue; y++) {
             for (let x = 0; x < this.gridWidthValue; x++) {
@@ -103,15 +105,18 @@ export class WFCComponent {
             })
         );
     }
-
     static generate() {
         let wfc;
-        let ok = false;
-        while (!ok) {
+        let retries = 0;
+
+        while (retries < 10000) {
             wfc = new WFC(this.gridWidthValue, this.gridHeightValue, RuleComponent.adjacency);
-            ok = wfc.run();
-        } //TODO this could cause an infinite loop, need to solve the adjacency consistency on the tile builder
-        return wfc;
+            if (wfc.run()) return wfc;
+            retries++;
+        }
+
+        alert("Failed to generate the image after 10000 attempts. This may indicate inconsistencies in the tile's rules. Generation has been aborted.")
+        return null;
     }
 }
 
