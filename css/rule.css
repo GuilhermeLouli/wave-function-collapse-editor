@@ -19,6 +19,18 @@
     gap: 20px;
 }
 
+.rule-change-text-positive {
+    background-color: #79d9a1;
+    border-radius: 5px;
+    padding: 7px 10px;
+
+    color: white;
+
+    cursor: default;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
 .rule-change-text-negative {
     background-color: #ff7c7c;
     border-radius: 5px;
@@ -31,8 +43,8 @@
     -webkit-user-drag: none;
 }
 
-.rule-change-text-positive {
-    background-color: #79d9a1;
+.rule-change-text-conflict {
+    background-color: #ff7ce7;
     border-radius: 5px;
     padding: 7px 10px;
 
