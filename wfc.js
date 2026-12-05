@@ -31,7 +31,7 @@ export class WFCComponent {
             this.gridHeightValue = parseInt(this.$gridHeightInput.value) || 0
             this.recalculateOutput();
         });
-        this.$wfcButton.addEventListener("click", () => this.generate());
+        this.$wfcButton.addEventListener("click", () => this.render());
     }
 
     static recalculateOutput() {
@@ -59,31 +59,13 @@ export class WFCComponent {
         ExportComponent.render();
     }
 
-    static async generate() {
-        let wfc;
-        let ok = false;
-        while (!ok) {
-            wfc = new WFC(this.gridWidthValue, this.gridHeightValue, RuleComponent.adjacency);
-            ok = wfc.run();
-        } //TODO this could cause an infinite loop, need to solve the adjacency consistency on the tile builder
+    static async render() {
+        const tileSize = parseInt(this.$tileSizeInput.value);
+        if (isNaN(tileSize) || tileSize == 0) return;
 
-        const tileSize = parseInt(this.$tileSizeInput.value) || 16;
-
-        this.$canvas.style.display = "block";
-        this.$canvas.width = this.gridWidthValue * tileSize;
-        this.$canvas.height = this.gridHeightValue * tileSize;
-
-        const $context = this.$canvas.getContext("2d");
-        const cellSize = tileSize;
-        const imageCache = await Promise.all(
-            RuleComponent.rules.tileImages.map(src => {
-                const image = new Image();
-                image.src = src;
-                return new Promise(resolve => image.onload = () => resolve(image));
-            })
-        );
-
-        $context.clearRect(0, 0, this.$canvas.width, this.$canvas.height);
+        const $context = this.getContext(tileSize);
+        const images = await this.preloadImages();
+        const wfc = this.generate();
 
         for (let y = 0; y < this.gridHeightValue; y++) {
             for (let x = 0; x < this.gridWidthValue; x++) {
@@ -91,23 +73,45 @@ export class WFCComponent {
                 const cell = wfc.grid[y * this.gridWidthValue + x];
                 const tileID = [...cell.possible][0];
                 const [tileIndex, orientation] = tileID.split(":").map(Number);
-
-                const image = imageCache[tileIndex];
-                const size = cellSize;
+                const image = images[tileIndex];
 
                 $context.save();
-                $context.translate(x * size + size / 2, y * size + size / 2);
+                $context.translate(x * tileSize + tileSize / 2, y * tileSize + tileSize / 2);
                 $context.rotate((Math.PI / 180) * orientation);
-
-                $context.drawImage(
-                    image,
-                    -size / 2, -size / 2,
-                    size, size
-                );
-
+                $context.drawImage(image, -tileSize / 2, -tileSize / 2, tileSize, tileSize);
                 $context.restore();
             }
         }
+    }
+
+    static getContext(tileSize) {
+        this.$canvas.style.display = "block";
+        this.$canvas.width = this.gridWidthValue * tileSize;
+        this.$canvas.height = this.gridHeightValue * tileSize;
+
+        const $context = this.$canvas.getContext("2d");
+        $context.clearRect(0, 0, this.$canvas.width, this.$canvas.height);
+        return $context;
+    }
+
+    static async preloadImages() {
+        return Promise.all(
+            RuleComponent.rules.tileImages.map(src => {
+                const image = new Image();
+                image.src = src;
+                return new Promise(resolve => image.onload = () => resolve(image));
+            })
+        );
+    }
+
+    static generate() {
+        let wfc;
+        let ok = false;
+        while (!ok) {
+            wfc = new WFC(this.gridWidthValue, this.gridHeightValue, RuleComponent.adjacency);
+            ok = wfc.run();
+        } //TODO this could cause an infinite loop, need to solve the adjacency consistency on the tile builder
+        return wfc;
     }
 }
 
