@@ -129,7 +129,7 @@ export class WFC {
         this.adjacency = adjacency;
         this.tileIDs = Object.keys(adjacency);
 
-        this.grid = new Array(width * height).fill(null).map(() => ({ //THIS GAVE THE ERROR
+        this.grid = new Array(width * height).fill(null).map(() => ({
             possible: new Set(this.tileIDs),
             collapsed: false
         }));
