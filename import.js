@@ -1,3 +1,4 @@
+import { RuleComponent } from "./rule.js";
 import { TileComponent } from "./tile.js";
 
 export class ImportComponent {
@@ -56,6 +57,8 @@ export class ImportComponent {
                 TileComponent.removeTile(url)
                 URL.revokeObjectURL(url);
                 this.files.splice(index, 1);
+
+                RuleComponent.showRulesChanged();
 
                 this.render();
             };
