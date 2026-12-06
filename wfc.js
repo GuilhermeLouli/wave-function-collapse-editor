@@ -63,18 +63,35 @@ export class WFCComponent {
         const tileSize = parseInt(this.$tileSizeInput.value);
         if (isNaN(tileSize) || tileSize == 0) return;
 
-        const wfc = this.generate();
+        const wfc = this.generateWFC();
         if (wfc == null) return;
 
+        await this.draw(wfc, tileSize);
+    }
+
+    static generateWFC() {
+        let wfc;
+        let retries = 0;
+
+        while (retries < 10000) {
+            wfc = new WFC(this.gridWidthValue, this.gridHeightValue, RuleComponent.adjacency);
+            if (wfc.run()) return wfc;
+            retries++;
+        }
+
+        alert("Failed to generate the image after 10000 attempts. This may indicate inconsistencies in the tile's rules. Generation has been aborted.")
+        return null;
+    }
+
+    static async draw(wfc, tileSize) {
         const $context = this.getContext(tileSize);
         const images = await this.preloadImages();
 
         for (let y = 0; y < this.gridHeightValue; y++) {
             for (let x = 0; x < this.gridWidthValue; x++) {
 
-                const cell = wfc.grid[y * this.gridWidthValue + x];
-                const tileID = [...cell.possible][0];
-                const [tileIndex, orientation] = tileID.split(":").map(Number);
+                const position = y * this.gridWidthValue + x;
+                const [tileIndex, orientation] = wfc.grid[position].values().next().value.split(":").map(Number);
                 const image = images[tileIndex];
 
                 $context.save();
@@ -105,19 +122,6 @@ export class WFCComponent {
             })
         );
     }
-    static generate() {
-        let wfc;
-        let retries = 0;
-
-        while (retries < 10000) {
-            wfc = new WFC(this.gridWidthValue, this.gridHeightValue, RuleComponent.adjacency);
-            if (wfc.run()) return wfc;
-            retries++;
-        }
-
-        alert("Failed to generate the image after 10000 attempts. This may indicate inconsistencies in the tile's rules. Generation has been aborted.")
-        return null;
-    }
 }
 
 export class WFC {
@@ -129,122 +133,214 @@ export class WFC {
         this.adjacency = adjacency;
         this.tileIDs = Object.keys(adjacency);
 
-        this.grid = new Array(width * height).fill(null).map(() => ({
-            possible: new Set(this.tileIDs),
-            collapsed: false
-        }));
+        this.grid = new Array(width * height).fill(null).map(() => new Set(this.tileIDs));
     }
 
-    run = function () {
+    run() {
         while (true) {
-            const targetIndex = this.findLowestEntropyCell();
-
-            // No uncollapsed cells: success!
-            if (targetIndex === null) {
-                return true;
-            }
-
-            this.collapseCell(targetIndex);
-
-            const ok = this.propagate();
-            if (!ok) {
-                // Contradiction: fail
-                return false;
-            }
+            const cellIndex = this.findLowestEntropyCell();
+            if (cellIndex === null) return true; //If there are no more cells with entropy > 1
+            this.collapseCell(cellIndex);
+            if (!this.propagate()) return false;
         }
     };
-
-    index(x, y) {
-        return y * this.width + x;
-    }
-
-    getEntropy(cell) {
-        return cell.possible.size;
-    }
 
     findLowestEntropyCell() {
-        let bestIndex = null;
-        let bestEntropy = Infinity;
+        let lowestEntropyIndex = null;
+        let lowestEntropy = Infinity;
 
-        for (let i = 0; i < this.grid.length; i++) {
-            const cell = this.grid[i];
-            if (cell.collapsed) continue;
-            const e = this.getEntropy(cell);
-            if (e > 1 && e < bestEntropy) {
-                bestEntropy = e;
-                bestIndex = i;
+        for (let cellIndex = 0; cellIndex < this.grid.length; cellIndex++) {
+            const entropy = this.grid[cellIndex].size; //number of possible states
+
+            if (entropy > 1 && entropy < lowestEntropy) { //why "> 1"? because cells with entropy 1 are already "collapsed"
+                lowestEntropy = entropy;
+                lowestEntropyIndex = cellIndex;
             }
         }
 
-        return bestIndex; // null if everything is collapsed
-    };
+        return lowestEntropyIndex; // null if everything is collapsed
+    }
 
-    collapseCell(i) {
-        const cell = this.grid[i];
-        const arr = [...cell.possible];
-        const choice = arr[Math.floor(Math.random() * arr.length)];
-
-        cell.possible = new Set([choice]);
-        cell.collapsed = true;
-
-        return choice; // tile ID like "2:1"
+    collapseCell(cellIndex) {
+        const cell = this.grid[cellIndex];
+        const choice = [...cell][Math.floor(Math.random() * cell.size)]; //Cant do positional access in Set(), like Set[0]
+        cell.clear();
+        cell.add(choice);
     };
 
     propagate() {
+        //TODO I dont need to re-add all entropy 1 cells again.
         const queue = [];
+        for (let i = 0; i < this.grid.length; i++)
+            if (this.grid[i].size == 1) //If cell is collapsed, add index to queue
+                queue.push(i);
 
-        // Add all collapsed cells to the queue initially
-        for (let i = 0; i < this.grid.length; i++) {
-            if (this.grid[i].collapsed) queue.push(i);
-        }
+        const directions = [ // (offsetX, offsetY, direction)
+            [0, -1, "up"], //vertical is inverted
+            [1, 0, "right"],
+            [0, 1, "down"], //vertical is inverted
+            [-1, 0, "left"]
+        ];
 
         while (queue.length > 0) {
-            const i = queue.shift();
-            const x = i % this.width;
-            const y = Math.floor(i / this.width);
-            const cell = this.grid[i];
+            const cellIndex = queue.shift();
 
-            // For each direction
-            const dirs = [
-                [0, -1, "up", "down"],    // (dx, dy, A.direction, B.opposite)
-                [1, 0, "right", "left"],
-                [0, 1, "down", "up"],
-                [-1, 0, "left", "right"]
-            ];
+            const cell = this.grid[cellIndex];
+            const cellX = cellIndex % this.width;
+            const cellY = Math.floor(cellIndex / this.width);
 
-            for (const [dx, dy, dirA, dirB] of dirs) {
-                const nx = x + dx;
-                const ny = y + dy;
+            for (const [offsetX, offsetY, direction] of directions) {
+                const neighbourX = cellX + offsetX;
+                const neighbourY = cellY + offsetY;
 
-                // Outside grid?
-                if (nx < 0 || ny < 0 || nx >= this.width || ny >= this.height) continue;
+                // If coordinate is outside of the grid
+                if (neighbourX < 0 || neighbourY < 0 || neighbourX >= this.width || neighbourY >= this.height) continue;
 
-                const ni = this.index(nx, ny);
-                const neighbor = this.grid[ni];
+                const neighbourIndex = neighbourY * this.width + neighbourX;
+                const neighbourCell = this.grid[neighbourIndex];
 
-                // Allowed tiles for A -> B
-                const allowedFromA = new Set();
-                for (const tileA of cell.possible) {
-                    for (const tileB of this.adjacency[tileA][dirA]) {
-                        allowedFromA.add(tileB);
+                //Given the tile in the current cell, which tiles are allowed in the neighbouring cell in this direction?
+                const allowedNeighbourTiles = new Set([...cell].flatMap(tile => this.adjacency[tile][direction]));
+
+                // Remove impossible tiles from neighbour
+                let possibilitiesChanged = false;
+                for (const tile of [...neighbourCell]) {
+                    if (!allowedNeighbourTiles.has(tile)) {
+                        neighbourCell.delete(tile);
+                        possibilitiesChanged = true;
                     }
                 }
 
-                // Remove impossible tiles from neighbor
-                let changed = false;
-                for (const t of [...neighbor.possible]) {
-                    if (!allowedFromA.has(t)) {
-                        neighbor.possible.delete(t);
-                        changed = true;
-                    }
-                }
-
-                if (neighbor.possible.size === 0) return false; // contradiction
-
-                if (changed) queue.push(ni);
+                if (neighbourCell.size === 0) return false; // Contradiction
+                if (possibilitiesChanged) queue.push(neighbourIndex);
             }
         }
 
         return true;
-    };
+    }
 }
+
+
+//WFC
+//  {
+//      "width": 16,
+//      "height": 9,
+//      "adjacency": {
+//          "0:0": { //Tile 0:0 can have
+//              "up": [ //On the up direction
+//                  "0:0", //Tile 0:0
+//                  "1:90" //And tile 1:90
+//              ],
+//              "right": [
+//                  "0:0",
+//                  "1:180"
+//              ],
+//              "down": [
+//                  "0:0",
+//                  "1:270"
+//              ],
+//              "left": [
+//                  "0:0",
+//                  "1:0"
+//              ]
+//          },
+//          "1:0": {
+//              "up": [
+//                  "1:0",
+//                  "1:180",
+//                  "1:270"
+//              ],
+//              "right": [
+//                   "0:0",
+//                   "1:180"
+//              ],
+//              "down": [
+//                   "1:0",
+//                   "1:90",
+//                   "1:180"
+//              ],
+//              "left": [
+//                  "1:90",
+//                  "1:180",
+//                  "1:270"
+//              ]
+//          },
+//          "1:90": {
+//              "up": [
+//                  "1:0",
+//                  "1:180",
+//                  "1:270"
+//              ],
+//              "right": [
+//                  "1:0",
+//                  "1:90",
+//                  "1:270"
+//              ],
+//              "down": [
+//                  "0:0",
+//                  "1:270"
+//              ],
+//              "left": [
+//                  "1:90",
+//                  "1:180",
+//                  "1:270"
+//              ]
+//          },
+//          "1:180": {
+//              "up": [
+//                  "1:0",
+//                  "1:180",
+//                  "1:270"
+//              ],
+//              "right": [
+//                  "1:0",
+//                  "1:90",
+//                  "1:270"
+//              ],
+//              "down": [
+//                  "1:0",
+//                  "1:90",
+//                  "1:180"
+//              ],
+//              "left": [
+//                  "0:0",
+//                  "1:0"
+//              ]
+//          },
+//          "1:270": {
+//              "up": [
+//                  "0:0",
+//                  "1:90"
+//              ],
+//              "right": [
+//                  "1:0",
+//                  "1:90",
+//                  "1:270"
+//              ],
+//              "down": [
+//                  "1:0",
+//                  "1:90",
+//                  "1:180"
+//              ],
+//              "left": [
+//                  "1:90",
+//                  "1:180",
+//                  "1:270"
+//              ]
+//          }
+//      },
+//      "tileIDs": [
+//          "0:0",
+//          "1:0",
+//          "1:90",
+//          "1:180",
+//          "1:270"
+//      ],
+//      "grid": [ //example
+//          { "0:0" }
+//          { "1:0" }
+//          { "1:90" }
+//          { "1:180" }
+//          { "1:270" }
+//      ]
+//  }
