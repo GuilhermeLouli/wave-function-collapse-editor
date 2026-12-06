@@ -141,7 +141,7 @@ export class WFC {
             const cellIndex = this.findLowestEntropyCell();
             if (cellIndex === null) return true; //If there are no more cells with entropy > 1
             this.collapseCell(cellIndex);
-            if (!this.propagate()) return false;
+            if (!this.propagate([cellIndex])) return false;
         }
     };
 
@@ -168,12 +168,8 @@ export class WFC {
         cell.add(choice);
     };
 
-    propagate() {
-        //TODO I dont need to re-add all entropy 1 cells again.
-        const queue = [];
-        for (let i = 0; i < this.grid.length; i++)
-            if (this.grid[i].size == 1) //If cell is collapsed, add index to queue
-                queue.push(i);
+    propagate(initialQueue) {
+        const queue = [...initialQueue];
 
         const directions = [ // (offsetX, offsetY, direction)
             [0, -1, "up"], //vertical is inverted
@@ -182,8 +178,9 @@ export class WFC {
             [-1, 0, "left"]
         ];
 
-        while (queue.length > 0) {
-            const cellIndex = queue.shift();
+        let head = 0;
+        while (head < queue.length) {
+            const cellIndex = queue[head++];
 
             const cell = this.grid[cellIndex];
             const cellX = cellIndex % this.width;
