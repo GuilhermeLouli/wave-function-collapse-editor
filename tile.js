@@ -49,7 +49,7 @@ export class TileComponent {
     static removeTile(id) {
         const index = this.tiles.findIndex(tile => tile.id === id);
         const tile = this.tiles[index];
-        tile.container.remove();
+        tile.$container.remove();
         this.tiles.splice(index, 1);
 
         if (this.tiles.length == 0) {
