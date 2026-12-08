@@ -5,15 +5,6 @@ import { RuleComponent } from "./rule.js"
 
 export class TileComponent {
 
-    static COLORS = [
-        "#ffffff",
-        "#ff0000", "#00ff1a", "#0000ff",
-        "#ff00ff", "#ffff00", "#00ffff",
-        "#ff8000", "#33aa00", "#0080ff",
-        "#ff0080", "#ccff00", "#8000ff",
-        "#000000", "#808080", "#804000"
-    ];
-
     static tiles = []
 
     static init() {
@@ -127,12 +118,12 @@ export class TileComponent {
         const rules = [];
 
         this.tiles.forEach((tile, index) => {
-            const variants = tile.getRuleVariants();
-            variants.forEach(v => {
+            const orientations = tile.getOrientationRules();
+            orientations.forEach(orientation => {
                 rules.push({
                     tileIndex: index,
-                    rotation: v.rotation,
-                    rules: v.rules
+                    rotation: orientation.rotation,
+                    rules: orientation.rules
                 });
             });
         });
@@ -142,192 +133,104 @@ export class TileComponent {
             rules
         };
     }
-
-    static rotateClockwise(sides, steps) {
-        steps = steps % 4;
-        const res = sides.slice();
-        for (let i = 0; i < steps; i++) {
-            const t = res[0];
-            res[0] = res[3];
-            res[3] = res[2];
-            res[2] = res[1];
-            res[1] = t;
-        }
-        return res;
-    }
-
-    static indexToLetter(index) {
-        return String.fromCharCode(65 + index); // 0->A, 1->B ... 15->P
-    }
-
 }
 
 
 class Tile {
+
+    static COLORS = [
+        "#ffffff",
+        "#ff0000", "#00ff1a", "#0000ff",
+        "#ff00ff", "#ffff00", "#00ffff",
+        "#ff8000", "#33aa00", "#0080ff",
+        "#ff0080", "#ccff00", "#8000ff",
+        "#000000", "#808080", "#804000"
+    ];
+
     constructor(id, container, imageSource) {
         this.id = id;
-        this.container = container;
+        this.$container = container;
         this.imageSource = imageSource;
     }
 
     static createSideButtons(count, position) {
-        const container = document.createElement("div");
-        container.classList.add("side-buttons", position);
+        const $container = document.createElement("div");
+        $container.classList.add("side-buttons", position);
 
-        for (let i = 0; i < count; i++) container.appendChild(this.createColorButton());
+        for (let i = 0; i < count; i++) $container.appendChild(this.createColorButton());
 
-        if (count === 1) container.classList.add("single");
+        if (count === 1) $container.classList.add("single");
 
-        return container;
+        return $container;
     }
 
     static createColorButton() {
-        const btn = document.createElement("button");
-        btn.classList.add("side-button");
+        const $button = document.createElement("button");
+        $button.classList.add("side-button");
 
-        btn.dataset.colorIndex = "0";
-        btn.style.backgroundColor = TileComponent.COLORS[0];
-        btn.style.color = this.getTextColor(TileComponent.COLORS[0]);
-        btn.textContent = "0";
+        $button.dataset.colorIndex = "0";
+        $button.style.backgroundColor = this.COLORS[0];
+        $button.style.color = this.getTextColor(this.COLORS[0]);
+        $button.textContent = "0";
 
-        btn.addEventListener("mousedown", (e) => this.onColorButtonClick(e, btn));
-        btn.oncontextmenu = e => e.preventDefault();
+        $button.addEventListener("mousedown", (event) => this.onColorButtonClick(event, $button));
+        $button.oncontextmenu = e => e.preventDefault();
 
-        return btn;
+        return $button;
     }
 
-    static onColorButtonClick(e, btn) {
-        e.preventDefault();
+    static onColorButtonClick(event, $button) {
+        event.preventDefault();
 
-        let index = parseInt(btn.dataset.colorIndex, 10);
-        const max = TileComponent.COLORS.length;
+        let currentColorIndex = parseInt($button.dataset.colorIndex, 10);
+        let newColorIndex = (event.button === 2) ? (currentColorIndex - 1 + this.COLORS.length) % this.COLORS.length : (currentColorIndex + 1) % this.COLORS.length;
 
-        index = (e.button === 2)
-            ? (index - 1 + max) % max
-            : (index + 1) % max;
-
-        btn.dataset.colorIndex = String(index);
-        btn.style.backgroundColor = TileComponent.COLORS[index];
-        btn.style.color = this.getTextColor(TileComponent.COLORS[index]);
-        btn.textContent = index;
+        $button.dataset.colorIndex = String(newColorIndex);
+        $button.style.backgroundColor = this.COLORS[newColorIndex];
+        $button.style.color = this.getTextColor(this.COLORS[newColorIndex]);
+        $button.textContent = newColorIndex;
 
         RuleComponent.showRulesChanged();
     }
 
-    updateSideButtons(count) {
-        const wrapper = this.container.querySelector(".preview-wrapper");
-        if (!wrapper) return;
-
-        this.removeExistingSideButtons(wrapper);
-        this.addNewSideButtons(wrapper, count);
-    }
-
-    removeExistingSideButtons(wrapper) {
-        wrapper.querySelectorAll(".side-buttons").forEach(el => el.remove());
-    }
-
-    addNewSideButtons(wrapper, count) {
-        wrapper.appendChild(Tile.createSideButtons(count, "side-top"));
-        wrapper.appendChild(Tile.createSideButtons(count, "side-bottom"));
-        wrapper.appendChild(Tile.createSideButtons(count, "side-left"));
-        wrapper.appendChild(Tile.createSideButtons(count, "side-right"));
-    }
-
-    getRuleVariants() {
-        const base = this.getBaseSides(); // already letters
-        const variants = [];
-
-        // 0°
-        variants.push({
-            rotation: 0,
-            rules: base.slice()
-        });
-
-        // check 90, 180, 270 buttons
-        const angles = [90, 180, 270];
-        for (const angle of angles) {
-            const id = `rotated-${angle}`;
-            const exists = !!this.container.querySelector(`[data-rotate-id="${id}"]`);
-            if (!exists) continue;
-
-            const steps = angle / 90;
-
-            const rotated = TileComponent.rotateClockwise(base, steps);
-
-            variants.push({
-                rotation: angle,
-                rules: rotated
-            });
-        }
-
-        return variants;
-    }
-
-
-    getBaseSides() {
-        const wrapper = this.container.querySelector(".preview-wrapper");
-
-        let top = wrapper.querySelectorAll(".side-top .side-button");
-        let right = wrapper.querySelectorAll(".side-right .side-button");
-        let bottom = wrapper.querySelectorAll(".side-bottom .side-button");
-        let left = wrapper.querySelectorAll(".side-left .side-button");
-
-        // Convert NodeLists to arrays
-        top = Array.from(top);
-        right = Array.from(right);
-        bottom = Array.from(bottom).reverse(); // FIX
-        left = Array.from(left).reverse();     // FIX
-
-        const convert = side => side.map(btn => TileComponent.indexToLetter(parseInt(btn.dataset.colorIndex))).join("");
-
-        return [
-            convert(top),
-            convert(right),
-            convert(bottom),
-            convert(left)
-        ];
-    }
-
-    static toggleRotatedImage(content, src, angle, btn) {
+    static toggleRotatedImage($content, imageSource, angle, $button) {
         const id = `rotated-${angle}`;
-        const existing = content.querySelector(`[data-rotate-id="${id}"]`);
-        if (existing) {
+        const $rotatedImage = $content.querySelector(`[data-rotate-id="${id}"]`);
+        if ($rotatedImage) {
+            $rotatedImage.parentElement.remove();
+            $button.classList.remove("active-rotation");
+
             RuleComponent.showRulesChanged();
-            return this.removeRotatedImage(existing, btn);
+            return;
         }
 
-        this.addRotatedImage(content, src, angle, id, btn);
-        const wrappers = Array.from(content.querySelectorAll(".preview-wrapper:has([data-rotate-id])"));
+        this.addRotatedImage($content, imageSource, angle, id, $button);
+        const $wrappers = Array.from($content.querySelectorAll(".preview-wrapper:has([data-rotate-id])"));
 
-        wrappers.sort((a, b) => {
+        $wrappers.sort((a, b) => { //Keep rotated images in order, even if added in random order
             const angleA = parseInt(a.querySelector("[data-rotate-id]").dataset.rotateId.replace("rotated-", ""));
             const angleB = parseInt(b.querySelector("[data-rotate-id]").dataset.rotateId.replace("rotated-", ""));
             return angleA - angleB;
         });
 
-        wrappers.forEach(wrapper => content.appendChild(wrapper));
+        $wrappers.forEach($wrapper => $content.appendChild($wrapper));
 
         RuleComponent.showRulesChanged();
     }
 
-    static removeRotatedImage(existing, btn) {
-        existing.parentElement.remove();
-        btn.classList.remove("active-rotation");
-    }
+    static addRotatedImage($content, imageSource, angle, id, $button) {
+        const $rotatedImage = document.createElement("img");
+        $rotatedImage.src = imageSource;
+        $rotatedImage.classList.add("rotated-image");
+        $rotatedImage.dataset.rotateId = id;
+        $rotatedImage.style.transform = `rotate(${angle}deg)`;
 
-    static addRotatedImage(content, src, angle, id, btn) {
-        const rotated = document.createElement("img");
-        rotated.src = src;
-        rotated.classList.add("rotated-image");
-        rotated.dataset.rotateId = id;
-        rotated.style.transform = `rotate(${angle}deg)`;
+        const $wrapper = document.createElement("div");
+        $wrapper.classList.add("preview-wrapper");
+        $wrapper.appendChild($rotatedImage);
 
-        const wrapper = document.createElement("div");
-        wrapper.classList.add("preview-wrapper");
-        wrapper.appendChild(rotated);
-
-        content.appendChild(wrapper);
-        btn.classList.add("active-rotation");
+        $content.appendChild($wrapper);
+        $button.classList.add("active-rotation");
     }
 
     static getTextColor(hex) {
@@ -335,8 +238,67 @@ class Tile {
         const g = parseInt(hex.substr(3, 2), 16);
         const b = parseInt(hex.substr(5, 2), 16);
 
-        return (r * 299 + g * 587 + b * 114) / 1000 > 150
+        //Perceived brightness
+        return ((r * 299 + g * 587 + b * 114) / 1000) > 150
             ? "black"
             : "white";
+    }
+
+    static rotateClockwise(sides, steps) {
+        steps = steps % 4; //Number of directions
+        const rotatedSides = sides.slice();
+        for (let i = 0; i < steps; i++) {
+            const temp = rotatedSides[0];
+            rotatedSides[0] = rotatedSides[3]; // Left → Top
+            rotatedSides[3] = rotatedSides[2]; // Bottom → Left
+            rotatedSides[2] = rotatedSides[1]; // Right → Bottom
+            rotatedSides[1] = temp;     // Top → Right
+        }
+        return rotatedSides;
+    }
+
+    updateSideButtons(count) {
+        const $wrapper = this.$container.querySelector(".preview-wrapper");
+        if (!$wrapper) return;
+
+        $wrapper.querySelectorAll(".side-buttons").forEach($sideButton => $sideButton.remove());
+
+        $wrapper.appendChild(Tile.createSideButtons(count, "side-top"));
+        $wrapper.appendChild(Tile.createSideButtons(count, "side-bottom"));
+        $wrapper.appendChild(Tile.createSideButtons(count, "side-left"));
+        $wrapper.appendChild(Tile.createSideButtons(count, "side-right"));
+    }
+
+    getOrientationRules() {
+        const sides = this.getSides();
+        const orientations = [];
+        orientations.push({ rotation: 0, rules: sides.slice() }); // 0°
+
+        const angles = [90, 180, 270];
+        for (const angle of angles) {
+            if (!this.$container.querySelector(`[data-rotate-id="rotated-${angle}"]`)) continue; //exists?
+
+            const steps = angle / 90;
+            const rotated = Tile.rotateClockwise(sides, steps);
+
+            orientations.push({ rotation: angle, rules: rotated });
+        }
+
+        return orientations;
+    }
+
+    getSides() {
+        const $wrapper = this.$container.querySelector(".preview-wrapper");
+
+        let top = Array.from($wrapper.querySelectorAll(".side-top .side-button"));
+        let right = Array.from($wrapper.querySelectorAll(".side-right .side-button"));
+        let bottom = Array.from($wrapper.querySelectorAll(".side-bottom .side-button")).reverse(); // FIX
+        let left = Array.from($wrapper.querySelectorAll(".side-left .side-button")).reverse();     // FIX
+
+        const convert = side => side
+            .map($button => String.fromCharCode(65 + parseInt($button.dataset.colorIndex))) // 0->A, 1->B ... 15->P
+            .join("");
+
+        return [convert(top), convert(right), convert(bottom), convert(left)]; //Example: ["AA", "BB", "CC", "DD"]
     }
 }
