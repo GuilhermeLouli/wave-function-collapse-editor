@@ -55,7 +55,7 @@ class App {
             return;
         }
 
-        $root.appendChild(await loadComponent("tutorial.html"));
+        this.$root.appendChild(await this.loadComponent("tutorial.html"));
         TutorialComponent.init();
     }
 
