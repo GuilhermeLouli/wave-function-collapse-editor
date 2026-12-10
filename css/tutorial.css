@@ -1,0 +1,71 @@
+.tutorial-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.tutorial-container>section {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 12px;
+}
+
+.tutorial-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.tutorial-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tutorial-subtitle {
+    font-size: 20px;
+    color: rgb(70, 70, 152);
+}
+
+.tutorial-text {
+    font-size: 16px;
+    color: rgb(70, 70, 152);
+}
+
+.tutorial-image {
+    border: 5px solid rgb(100, 100, 198);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.image-800w {
+    width: 800px;
+}
+
+.image-400w {
+    width: 400px;
+}
+
+.image-300w {
+    width: 300px;
+}
+
+.image-600w {
+    width: 600px;
+}
+
+.image-150h {
+    height: 150px;
+}
+
+.image-400h {
+    height: 400px;
+}
+
+.image-600h {
+    height: 600px;
+}
+
+.image-200h {
+    height: 200px;
+}

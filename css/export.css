@@ -70,11 +70,6 @@
     color: rgb(70, 70, 152);
 }
 
-.upscale-text {
-    font-size: 14px;
-    color: rgb(70, 70, 152);
-}
-
 .upscale-options {
     display: flex;
     flex-direction: row;

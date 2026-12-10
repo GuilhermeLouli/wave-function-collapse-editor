@@ -1,3 +1,187 @@
 <div id="tutorial-root" class="tutorial-container">
-  <h2>Tutorial</h2>
+    <section>
+        <div class="tutorial-header">
+            <h2>Tutorial</h2>
+        </div>
+
+        <hr>
+
+        <div class="tutorial-content">
+            <text class="tutorial-subtitle">This is a step by step tutorial on how to use this website.</text>
+            <text class="tutorial-subtitle">It will go over each section of the Editor with a simple example, and give a
+                complete setup at the end, with a few images it can generate.</text>
+            <text class="tutorial-subtitle">We will use 3 different images, all being 8x8 pixels in size. Their names
+                are, respectively, Vertical Line, Turn and Cross.</text>
+            <div><img src="tutorialImages/TilesSectionTilesExample.png" class="tutorial-image image-400w"
+                    style="image-rendering: pixelated;"></div>
+            <text class="tutorial-text">If you are interested in a deeper understanding of how the algorithm works,
+                <a href="https://github.com/mxgmn/WaveFunctionCollapse" target="_blank" rel="noopener noreferrer">Maxim
+                    Gumin's Wave Function Collapse page</a> has everything you need.</text>
+        </div>
+    </section>
+
+    <section>
+        <div class="tutorial-header">
+            <h2>Images Section</h2>
+        </div>
+
+        <hr>
+
+        <text class="tutorial-subtitle">This is where you can add the tiles (images) to be used.</text>
+        <text class="tutorial-subtitle">Remember that all images must have the same dimensions (width and height in
+            pixels).</text>
+        <div><img src="tutorialImages/ImagesSection.png" class="tutorial-image image-800w"></div>
+        <text class="tutorial-text">Currently, images that are not perfect squares are not supported.</text>
+    </section>
+
+    <section>
+        <div class="tutorial-header">
+            <h2>Tiles Section</h2>
+        </div>
+
+        <hr>
+        <text class="tutorial-subtitle">Adding an image to the Images Section will also add it here.</text>
+        <text class="tutorial-text">To remove an image from here, remove it from the Images Section.</text>
+        <br>
+        <text class="tutorial-subtitle">Let's look at a single tile (Vertical Line) and understand it. Pay attention to
+            it's four edges.</text>
+        <text class="tutorial-subtitle">There are empty edges (colored in yellow). And continuing edges (colored in
+            green).</text>
+        <div><img src="tutorialImages/TilesSection1Tile.png" class="tutorial-image image-150h"
+                style="image-rendering: pixelated;"></div>
+        <br>
+        <text class="tutorial-subtitle">In the Tiles Section, we can give each type of edge a configuration (a
+            number).</text>
+        <text class="tutorial-subtitle">Giving edges a configuration allows us to identify how tiles can
+            connect to each other. In this case, we have two types:</text>
+        <text class="tutorial-subtitle">Left and right edges have the same number, as they are the same, and up and
+            down edges too.</text>
+        <div><img src="tutorialImages/TilesSectionTileConfiguration.png" class="tutorial-image image-800w"></div>
+        <br>
+        <text class="tutorial-subtitle">Edges that have the same configuration, can connect to opposite edges of the
+            same configuration. As an example, an up edge of configuration 4, can connect to a down edge of
+            configuration 4.</text>
+        <text class="tutorial-subtitle">Continuing with this single tile, let's check how it can connect to
+            itself. Notice that only yellow edges connect to yellow edges, and green edges connect to green
+            edges.</text>
+        <div><img src="tutorialImages/TilesSectionTileConfigurationConnection.png" class="tutorial-image image-400h"
+                style="image-rendering: pixelated;"></div>
+        <br>
+        <text class="tutorial-subtitle">There is also the option to rotate a tile, by 90, 180 and 270 degrees.</text>
+        <text class="tutorial-subtitle">Rotating a tile will also rotate its configuration with it.</text>
+        <div><img src="tutorialImages/TilesSectionTileRotating.png" class="tutorial-image image-150h"
+                style="image-rendering: pixelated;"></div>
+        <br>
+        <text class="tutorial-subtitle">With this tile (Vertical Line), we need only a 90 degree rotation. As the image
+            below shows, a 180 degree and a 270 degree rotation will not result in any new orientations.</text>
+        <div><img src="tutorialImages/TilesSectionTileUnnecessaryRotations.png" class="tutorial-image image-800w"></div>
+        <br>
+        <text class="tutorial-subtitle">Together with the Tile Section header, there are "options per side".</text>
+        <text class="tutorial-subtitle">Options per side allows you to add more configurations to each edge. This is
+            only needed for extra complex tiles.</text>
+        <div><img src="tutorialImages/TilesSectionOptionsPerSide.png" class="tutorial-image image-800w"></div>
+        <br>
+        <text class="tutorial-subtitle">Now let's look at all of the tiles and configure them.</text>
+        <text class="tutorial-subtitle">We first identify the edges.</text>
+        <div><img src="tutorialImages/TilesSection3Tiles.png" class="tutorial-image image-150h"
+                style="image-rendering: pixelated;"></div>
+        <br>
+        <text class="tutorial-subtitle">And we configure them. Notice that the "Turn" tile has all its
+            rotations enabled, while the "Cross" tile has none.</text>
+        <div><img src="tutorialImages/TilesSectionTilesConfigurations.png" class="tutorial-image image-800w"></div>
+    </section>
+
+    <section>
+        <div class="tutorial-header">
+            <h2>Rules Section</h2>
+        </div>
+
+        <hr>
+
+        <div class="tutorial-content">
+            <text class="tutorial-subtitle">This is where you can save the rules to be used on your Wave Function
+                Collapse image.</text>
+            <text class="tutorial-subtitle">Any changes to the Images Section or the Tiles Section will require you to
+                save the rules again.</text>
+            <div><img src="tutorialImages/RulesSectionSaved.png" class="tutorial-image image-800w"></div>
+            <text class="tutorial-text">Rules are only saved when you see "Changes Applied".</text>
+            <text class="tutorial-text">Rules JSON are for nerds, don't bother with it!</text>
+            <br>
+            <text class="tutorial-subtitle">It also shows whether changes have been made and need to be saved
+                again.</text>
+            <div><img src="tutorialImages/RulesSectionChanged.png" class="tutorial-image image-800w"></div>
+            <br>
+            <text class="tutorial-subtitle">And whether there are any problems with the current Tile setup.</text>
+            <div><img src="tutorialImages/RulesSectionContradiction.png" class="tutorial-image image-800w"></div>
+        </div>
+    </section>
+
+    <section>
+        <div class="tutorial-header">
+            <h2>Wave function collapse Section</h2>
+        </div>
+
+        <hr>
+
+        <text class="tutorial-subtitle">This is where you can finally render the Wave Function Collapse images.</text>
+        <text class="tutorial-subtitle">You configure the image resolution on the left, and see the result on the
+            right.</text>
+        <div><img src="tutorialImages/WFCSection.png" class="tutorial-image image-800w"></div>
+        <br>
+        <text class="tutorial-subtitle">The Input Container is where you configure the rendering.</text>
+        <text class="tutorial-subtitle">You need to provide it with the size of the tiles (Tile size) and how many tiles
+            will be in each dimension (Grid size). The Style dictates how the border of the image is handled.</text>
+        <text class="tutorial-text">Normal style is when the border is ignored.</text>
+        <text class="tutorial-text">Bounded style (to be implemented) is when the border is considered an edge with its
+            tile configuration as "0".</text>
+        <text class="tutorial-text">Seamless style (to be implemented) is when the border wraps around to the other
+            side.</text>
+        <div><img src="tutorialImages/WFCInputContainer.png" class="tutorial-image image-300w"></div>
+        <text class="tutorial-subtitle">The "Output Container" tells you the size of the image and the aspect
+            ratio to be rendered.</text>
+        <text class="tutorial-subtitle">Here is also where you render the image.</text>
+        <div><img src="tutorialImages/WFCOutputContainer.png" class="tutorial-image image-300w"></div>
+    </section>
+
+    <section>
+        <div class="tutorial-header">
+            <h2>Export Section</h2>
+        </div>
+
+        <hr>
+
+        <text class="tutorial-subtitle">This is where you can upscale, copy or download the image you rendered.</text>
+        <text class="tutorial-subtitle">It shows you the original resolution of the image and the resolution the image
+            will be downloaded (if you select any upscaling).</text>
+        <div><img src="tutorialImages/ExportSection.png" class="tutorial-image image-800w"></div>
+        <text class="tutorial-subtitle">Upscaling increases the image's resolution, making it larger and suitable for
+            higher-resolution displays or printing.</text>
+        <text class="tutorial-subtitle">If the image rendered has an aspect ratio of 16 by 9, a help text can appear
+            telling you whether the selected upscaling option will result in a common resolution.</text>
+        <div><img src="tutorialImages/ExportUpscaling.png" class="tutorial-image image-800w"></div>
+        <text class="tutorial-subtitle">Common resolutions are:</text>
+        <text class="tutorial-text">1280x720 - HD</text>
+        <text class="tutorial-text">1920x1080 - Full HD</text>
+        <text class="tutorial-text">2560x1440 - QHD</text>
+        <text class="tutorial-text">3840x2160 - 4K UHD</text>
+        <text class="tutorial-text">7680x4320 - 8K UHD</text>
+    </section>
+
+    <section>
+        <div class="tutorial-header">
+            <h2>Example</h2>
+        </div>
+
+        <hr>
+
+        <text class="tutorial-subtitle">Here's a finished process, using the previous example.</text>
+        <div><img src="tutorialImages/ExampleTiles.png" class="tutorial-image image-800w"></div>
+        <div><img src="tutorialImages/ExampleWFC.png" class="tutorial-image image-800w"></div>
+        <div><img src="tutorialImages/wfc_output1.png" class="tutorial-image image-800w"
+                style="image-rendering: pixelated;"></div>
+        <div><img src="tutorialImages/wfc_output2.png" class="tutorial-image image-800w"
+                style="image-rendering: pixelated;"></div>
+        <div><img src="tutorialImages/wfc_output3.png" class="tutorial-image image-800w"
+                style="image-rendering: pixelated;"></div>
+    </section>
 </div>

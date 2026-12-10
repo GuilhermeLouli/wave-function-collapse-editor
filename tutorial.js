@@ -1,3 +1,3 @@
 export class TutorialComponent {
-  static init() { }
+    static init() { }
 }
