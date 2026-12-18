@@ -11,6 +11,10 @@ export class TileComponent {
         this.$optionsGroup = document.getElementById("optionsGroup");
         this.$preview = document.getElementById("preview");
 
+        this.$preview.addEventListener('contextmenu', (event) => {
+            event.preventDefault();
+        });
+
         if (this.tiles.length == 0) this.$preview.innerHTML = "<text>No images selected.</text>"
         this.$optionsGroup.addEventListener("change", () => this.changeOptionCount());
     }
